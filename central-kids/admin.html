@@ -65,9 +65,12 @@
             <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:12px 14px;">
                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                     <span id="badgeStatusVendasAdmin" class="status-badge status-aprovado">Vendas Abertas</span>
-                    <span id="textoDetalheVendasAdmin" style="font-size:0.8rem; color:var(--muted); font-weight:600;">Encerramento automático: 20/12/2026 às 22h</span>
+                    <span id="textoDetalheVendasAdmin" style="font-size:0.8rem; color:var(--muted); font-weight:600;">Encerramento automático: 20/12/2026 às 20h30</span>
                 </div>
                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <a href="./sorteio.html?modo=previa" target="_blank" rel="noopener" class="btn btn-amber btn-sm">
+                        🎬 Telão do Sorteio
+                    </a>
                     <button type="button" class="btn btn-secondary btn-sm" onclick="recarregarPainelCompleto()">
                         🔄 Atualizar
                     </button>
@@ -177,6 +180,37 @@
                     </p>
 
                     <div id="resumoElegiveisSorteio" style="background:var(--surface-alt); border:1px solid #e7e0d3; border-radius:12px; padding:12px; margin-bottom:14px; font-size:0.9rem;"></div>
+
+                    <!-- DESTAQUE: TELÃO DO SORTEIO PARA A IGREJA -->
+                    <div style="background:linear-gradient(135deg, #061a11 0%, #0e3522 55%, #3b1019 100%); color:#fff; border:2px solid #eab308; border-radius:16px; padding:16px; margin-bottom:14px; box-shadow:0 8px 22px rgba(6,26,17,0.28);">
+                        <div style="display:inline-block; background:rgba(250,204,21,0.18); color:#fef08a; border:1px solid rgba(250,204,21,0.45); font-size:0.72rem; font-weight:900; text-transform:uppercase; letter-spacing:0.06em; padding:3px 10px; border-radius:999px; margin-bottom:6px;">
+                            🎄 Modo Projeção 16:9 · Com Suspense, Som e Confete
+                        </div>
+                        <h3 style="font-size:1.12rem; font-weight:900; margin-bottom:4px;">
+                            🎬 Telão do Sorteio para a Igreja (Tela Cheia com Suspense)
+                        </h3>
+                        <p style="font-size:0.83rem; color:rgba(255,255,255,0.88); line-height:1.45; margin-bottom:12px;">
+                            Abra em tela cheia no computador ligado ao projetor. O sorteio revela o número <strong>dígito por dígito</strong>, permite <strong>pausar no número</strong> para o pastor perguntar quem ganhou, e tem efeitos sonoros e confete!
+                        </p>
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:10px;">
+                            <div style="background:rgba(255,255,255,0.08); border:1px solid rgba(251,191,36,0.45); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:8px;">
+                                <a href="./sorteio.html?modo=previa" target="_blank" rel="noopener" class="btn btn-amber">
+                                    🧪 Abrir Prévia do Sorteio (Ensaio — Não Vale)
+                                </a>
+                                <div style="font-size:0.76rem; color:#fef3c7; line-height:1.4;">
+                                    Não grava nada no sistema. Permite testar com números reais ou fictícios, ajustar som, tela cheia e pausa no número.
+                                </div>
+                            </div>
+                            <div style="background:rgba(255,255,255,0.08); border:1px solid rgba(74,222,128,0.45); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:8px;">
+                                <a href="./sorteio.html?modo=oficial" target="_blank" rel="noopener" class="btn btn-primary">
+                                    🔴 Abrir Telão OFICIAL (Valendo!)
+                                </a>
+                                <div style="font-size:0.76rem; color:#dcfce7; line-height:1.4;">
+                                    Abre o palco em modo oficial com confirmação prévia antes de iniciar e grava o resultado na ata oficial do sistema.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
 
                     <div style="display:grid; grid-template-columns:1fr; gap:12px;">
                         <!-- MODO 1: SORTEAR PELO SISTEMA -->
@@ -331,7 +365,7 @@
             registrarSorteioOficialAdmin,
             carregarLogsAdmin,
             gerarMensagemWhatsAppAprovacao
-        } from './db-service.js?v=6';
+        } from './db-service.js?v=7';
 
         const SESSION_KEY_ADMIN = 'central_kids_admin_auth_ok';
         let resumoGlobal = null;
@@ -419,15 +453,23 @@
                 if (est.vendasEncerradas) {
                     badgeVendas.className = 'status-badge status-rejeitado';
                     badgeVendas.textContent = '🔒 Vendas Encerradas';
-                    txtVendas.textContent = est.motivoEncerramento;
-                    btnToggle.textContent = '🔓 Reabrir Vendas';
-                    btnToggle.className = 'btn btn-primary btn-sm';
+                    txtVendas.textContent = `${est.motivoEncerramento} Painel Admin segue 100% liberado para conferências, aprovações e sorteio.`;
+                    if (est.vendasEncerradasPorHorario) {
+                        btnToggle.textContent = '⏰ Encerrado às 20h30';
+                        btnToggle.className = 'btn btn-secondary btn-sm';
+                        btnToggle.disabled = true;
+                    } else {
+                        btnToggle.textContent = '🔓 Reabrir Vendas';
+                        btnToggle.className = 'btn btn-primary btn-sm';
+                        btnToggle.disabled = false;
+                    }
                 } else {
                     badgeVendas.className = 'status-badge status-aprovado';
                     badgeVendas.textContent = '🟢 Vendas Abertas';
-                    txtVendas.textContent = 'Encerramento automático: 20/12/2026 às 22h';
+                    txtVendas.textContent = 'Encerramento automático: 20/12/2026 às 20h30';
                     btnToggle.textContent = '🛑 Encerrar Vendas';
                     btnToggle.className = 'btn btn-red btn-sm';
+                    btnToggle.disabled = false;
                 }
 
                 atualizarContadoresFiltros();
@@ -815,11 +857,34 @@
         function renderizarAbaSorteio() {
             const mapa = resumoGlobal?.mapaNumerosOcupados || {};
             const totalElegiveis = Object.keys(mapa).length;
-            const pendentes = (resumoGlobal?.estatisticas?.numerosEmAnalise || 0);
+            const compradoresDistintos = new Set(Object.values(mapa).map(i => i.pedidoId || `${i.nome}|${i.whatsapp}`)).size;
+            const pedidos = resumoGlobal?.pedidos || [];
+            const pedAguardando = pedidos.filter(p => p.statusEfetivo === 'reservado_aguardando').length;
+            const pedComComprovante = pedidos.filter(p => p.statusEfetivo === 'comprovante_enviado').length;
+            const pedSemComprovante = pedidos.filter(p => p.statusEfetivo === 'declarado_sem_comprovante').length;
+            const totalPedPendentes = pedAguardando + pedComComprovante + pedSemComprovante;
+            const numsPendentesTotal = (resumoGlobal?.estatisticas?.numerosReservadosTotal || 0);
 
             document.getElementById('resumoElegiveisSorteio').innerHTML = `
-                <div>🎟️ <strong>Números pagos aptos para o sorteio:</strong> <strong style="color:var(--primary-dark); font-size:1.05rem;">${totalElegiveis} número(s)</strong></div>
-                ${pendentes > 0 ? `<div style="color:#b45309; font-weight:700; margin-top:4px;">⚠️ Atenção: Existem ${pendentes} número(s) com pagamento em análise. Confira a aba Pedidos antes de realizar o sorteio!</div>` : ''}
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                    <div>
+                        <div>🎟️ <strong>Números pagos aptos para o sorteio:</strong> <strong style="color:var(--primary-dark); font-size:1.05rem;">${totalElegiveis} número(s)</strong> · <strong>${compradoresDistintos} participante(s)</strong></div>
+                        ${totalPedPendentes > 0 ? `
+                            <div style="color:#b45309; font-weight:700; margin-top:4px; font-size:0.84rem;">
+                                ⚠️ Atenção: Há ${totalPedPendentes} pedido(s) pendente(s) (${numsPendentesTotal} nº(s)): ${pedComComprovante} com comprovante, ${pedSemComprovante} sem comprovante e ${pedAguardando} aguardando pagamento.
+                            </div>
+                        ` : `
+                            <div style="color:#15803d; font-weight:700; margin-top:4px; font-size:0.84rem;">
+                                ✅ Nenhum pedido pendente de conferência no momento.
+                            </div>
+                        `}
+                    </div>
+                    ${totalPedPendentes > 0 ? `
+                        <button type="button" class="btn btn-amber btn-sm" onclick="mudarAbaAdmin('pedidos')">
+                            📋 Revisar Pedidos Pendentes
+                        </button>
+                    ` : ''}
+                </div>
             `;
 
             const sorteios = resumoGlobal?.config?.sorteios || [];

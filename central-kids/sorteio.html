@@ -1,0 +1,2162 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telão do Sorteio · Ação entre Amigos Central Kids</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #061a11;
+            --bg-mid: #0e3522;
+            --bg-warm: #2b0b12;
+            --gold: #facc15;
+            --gold-bright: #fef08a;
+            --gold-deep: #b45309;
+            --emerald: #22c55e;
+            --emerald-dark: #15803d;
+            --crimson: #dc2626;
+            --cream: #fffdf5;
+            --glass: rgba(6, 26, 17, 0.72);
+            --glass-border: rgba(250, 204, 21, 0.28);
+            --shadow-gold: 0 0 42px rgba(250, 204, 21, 0.3);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            color: var(--cream);
+            background:
+                radial-gradient(circle at 50% 44%, rgba(250, 204, 21, 0.14) 0%, transparent 48%),
+                radial-gradient(circle at 12% 16%, rgba(34, 197, 94, 0.22) 0%, transparent 42%),
+                radial-gradient(circle at 88% 82%, rgba(220, 38, 38, 0.28) 0%, transparent 45%),
+                linear-gradient(145deg, var(--bg-deep) 0%, var(--bg-mid) 52%, var(--bg-warm) 100%);
+            user-select: none;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* FULL-VIEWPORT CANVASES */
+        #bgCanvas, #confettiCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        #bgCanvas { z-index: 1; }
+        #confettiCanvas { z-index: 50; }
+
+        /* WATERMARK DISCRETA SOMENTE NO MODO PRÉVIA */
+        .preview-ribbon {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 2;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        body.mode-previa .preview-ribbon {
+            display: flex;
+        }
+        .preview-ribbon span {
+            font-size: clamp(2.6rem, 8.5vw, 7rem);
+            font-weight: 900;
+            letter-spacing: 0.18em;
+            color: rgba(251, 191, 36, 0.055);
+            transform: rotate(-18deg);
+            white-space: nowrap;
+            text-transform: uppercase;
+            border: 4px dashed rgba(251, 191, 36, 0.08);
+            padding: 0.35em 0.9em;
+            border-radius: 28px;
+        }
+
+        /* ESTRUTURA PRINCIPAL 100dvh */
+        .stage-shell {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            height: 100dvh;
+            display: grid;
+            grid-template-rows: auto 1fr;
+            overflow: hidden;
+        }
+
+        /* BARRA SUPERIOR */
+        .stage-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 18px;
+            background: rgba(4, 15, 10, 0.56);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            z-index: 20;
+            flex-wrap: wrap;
+        }
+
+        .brand-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .brand-logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 11px;
+            background: #fff;
+            padding: 4px;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+        }
+        .brand-logo img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .brand-title {
+            font-size: clamp(0.88rem, 1.35vw, 1.05rem);
+            font-weight: 800;
+            line-height: 1.15;
+            white-space: nowrap;
+        }
+        .brand-sub {
+            font-size: 0.72rem;
+            color: rgba(255, 253, 245, 0.72);
+            font-weight: 600;
+        }
+
+        .mode-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: clamp(0.7rem, 1.05vw, 0.8rem);
+            font-weight: 900;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        .mode-badge.previa {
+            background: rgba(245, 158, 11, 0.22);
+            color: #fde68a;
+            border: 1.5px solid #fbbf24;
+            animation: softPulseAmber 2.4s ease-in-out infinite;
+        }
+        .mode-badge.oficial {
+            background: linear-gradient(135deg, rgba(220, 38, 38, 0.88), rgba(153, 27, 27, 0.92));
+            color: #fff;
+            border: 1.5px solid var(--gold);
+            box-shadow: 0 0 18px rgba(220, 38, 38, 0.45);
+        }
+        .live-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--gold-bright);
+            box-shadow: 0 0 10px var(--gold-bright);
+            animation: liveBlink 1.15s ease-in-out infinite;
+        }
+
+        @keyframes liveBlink {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.35; transform: scale(0.8); }
+        }
+        @keyframes softPulseAmber {
+            0%, 100% { box-shadow: 0 0 0 rgba(251, 191, 36, 0.0); }
+            50% { box-shadow: 0 0 18px rgba(251, 191, 36, 0.35); }
+        }
+
+        /* CONTROLES DO OPERADOR */
+        .controls-bar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            transition: opacity 0.35s ease;
+        }
+        body.phase-active .controls-bar {
+            opacity: 0.28;
+        }
+        body.phase-active .controls-bar:hover,
+        body.phase-active .controls-bar:focus-within {
+            opacity: 1;
+        }
+
+        .ctrl-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 999px;
+            padding: 6px 11px;
+            font-family: inherit;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.18s ease;
+            white-space: nowrap;
+        }
+        .ctrl-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(250, 204, 21, 0.55);
+        }
+        .ctrl-btn.on {
+            background: rgba(250, 204, 21, 0.2);
+            border-color: var(--gold);
+            color: var(--gold-bright);
+        }
+        .ctrl-btn.switch-official {
+            background: rgba(220, 38, 38, 0.35);
+            border-color: rgba(248, 113, 113, 0.65);
+            color: #fee2e2;
+        }
+        .ctrl-btn.switch-official:hover {
+            background: rgba(220, 38, 38, 0.62);
+        }
+
+        /* ÁREA CENTRAL */
+        .stage-main {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: clamp(10px, 2vh, 24px) clamp(14px, 3vw, 40px);
+            overflow: hidden;
+        }
+
+        .phase-view {
+            display: none;
+            width: 100%;
+            max-width: 1120px;
+            height: 100%;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            gap: clamp(10px, 2vh, 22px);
+        }
+        .phase-view.active {
+            display: flex;
+            animation: fadeInUp 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(18px) scale(0.985); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* FASE 1: PRONTO */
+        .ready-layout {
+            display: grid;
+            grid-template-columns: minmax(180px, 310px) 1fr;
+            align-items: center;
+            gap: clamp(18px, 3.6vw, 52px);
+            width: 100%;
+            max-width: 1020px;
+        }
+
+        .prize-frame {
+            position: relative;
+            border-radius: 26px;
+            padding: 8px;
+            background: linear-gradient(135deg, #fde047, #b45309, #fef08a);
+            box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55), var(--shadow-gold);
+            animation: gentleFloat 4.2s ease-in-out infinite;
+        }
+        .prize-frame img {
+            width: 100%;
+            aspect-ratio: 4 / 4.2;
+            object-fit: cover;
+            border-radius: 20px;
+            display: block;
+        }
+        .prize-tag {
+            position: absolute;
+            bottom: -14px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #991b1b, #dc2626);
+            color: #fef08a;
+            border: 2px solid var(--gold);
+            font-size: 0.78rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            padding: 5px 16px;
+            border-radius: 999px;
+            white-space: nowrap;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+        }
+
+        @keyframes gentleFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .ready-info {
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: clamp(10px, 1.8vh, 18px);
+        }
+
+        .ready-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(250, 204, 21, 0.16);
+            color: var(--gold-bright);
+            border: 1px solid rgba(250, 204, 21, 0.4);
+            padding: 5px 14px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .ready-title {
+            font-size: clamp(2rem, 4.4vw, 3.6rem);
+            font-weight: 900;
+            line-height: 1.06;
+            letter-spacing: -0.025em;
+            text-shadow: 0 6px 28px rgba(0, 0, 0, 0.5);
+        }
+        .ready-title span {
+            color: var(--gold-bright);
+        }
+
+        .pool-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.09);
+            border: 1.5px solid rgba(74, 222, 128, 0.5);
+            border-radius: 16px;
+            padding: 10px 18px;
+            font-size: clamp(0.95rem, 1.5vw, 1.22rem);
+            font-weight: 800;
+            color: #dcfce7;
+        }
+        .pool-pill strong {
+            color: var(--gold-bright);
+            font-size: 1.2em;
+        }
+
+        /* MURAL DE NÚMEROS PARTICIPANTES */
+        .pool-marquee {
+            width: 100%;
+            max-width: 1020px;
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 14px;
+            padding: 8px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            min-height: 44px;
+        }
+        .pool-chip {
+            font-variant-numeric: tabular-nums;
+            font-size: 0.85rem;
+            font-weight: 800;
+            padding: 3px 10px;
+            border-radius: 8px;
+            background: rgba(21, 128, 61, 0.42);
+            border: 1px solid rgba(134, 239, 172, 0.35);
+            color: #ecfdf5;
+            transition: all 0.35s ease;
+        }
+        .pool-chip.lit {
+            background: var(--gold);
+            color: #14532d;
+            border-color: #fff;
+            transform: scale(1.1);
+            box-shadow: 0 0 14px rgba(250, 204, 21, 0.75);
+        }
+
+        /* SELETOR DE BASE (SOMENTE PRÉVIA) */
+        .preview-source-box {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            background: rgba(245, 158, 11, 0.12);
+            border: 1px dashed rgba(251, 191, 36, 0.55);
+            border-radius: 12px;
+            padding: 8px 12px;
+            font-size: 0.78rem;
+            color: #fef3c7;
+        }
+        body.mode-previa .preview-source-box {
+            display: inline-flex;
+        }
+        .source-pill {
+            background: rgba(0, 0, 0, 0.3);
+            color: #fde68a;
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            border-radius: 999px;
+            padding: 5px 11px;
+            font-family: inherit;
+            font-size: 0.76rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.18s;
+        }
+        .source-pill.active {
+            background: #f59e0b;
+            color: #1c1917;
+            border-color: #fef08a;
+            font-weight: 800;
+        }
+
+        /* BOTÃO PRINCIPAL */
+        .cta-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            border: none;
+            border-radius: 18px;
+            padding: clamp(14px, 2vh, 20px) clamp(26px, 3.6vw, 46px);
+            font-family: inherit;
+            font-size: clamp(1.05rem, 1.8vw, 1.4rem);
+            font-weight: 900;
+            letter-spacing: 0.02em;
+            cursor: pointer;
+            transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.18s ease;
+            text-decoration: none;
+        }
+        .cta-btn:hover:not(:disabled) {
+            transform: translateY(-2px) scale(1.02);
+            filter: brightness(1.06);
+        }
+        .cta-btn:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+        .cta-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .cta-official {
+            background: linear-gradient(135deg, #fde047 0%, #f59e0b 55%, #ea580c 100%);
+            color: #14261a;
+            box-shadow: 0 12px 36px rgba(245, 158, 11, 0.45), 0 0 0 3px rgba(254, 240, 138, 0.35);
+            animation: ctaPulse 2.2s ease-in-out infinite;
+        }
+        .cta-previa {
+            background: linear-gradient(135deg, #fbbf24, #d97706);
+            color: #1c1917;
+            box-shadow: 0 10px 28px rgba(217, 119, 6, 0.4);
+        }
+        .cta-reveal {
+            background: linear-gradient(135deg, #4ade80 0%, #16a34a 60%, #15803d 100%);
+            color: #fff;
+            border: 2px solid var(--gold-bright);
+            box-shadow: 0 12px 38px rgba(34, 197, 94, 0.48), 0 0 30px rgba(250, 204, 21, 0.3);
+            animation: ctaPulse 1.25s ease-in-out infinite;
+        }
+
+        @keyframes ctaPulse {
+            0%, 100% { box-shadow: 0 12px 34px rgba(245, 158, 11, 0.42), 0 0 0 0 rgba(254, 240, 138, 0.45); }
+            50% { box-shadow: 0 14px 44px rgba(245, 158, 11, 0.62), 0 0 0 14px rgba(254, 240, 138, 0); }
+        }
+
+        .shortcut-hint {
+            font-size: 0.78rem;
+            color: rgba(255, 253, 245, 0.62);
+            font-weight: 600;
+        }
+        .shortcut-hint kbd {
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 5px;
+            padding: 1px 6px;
+            font-family: inherit;
+            font-size: 0.74rem;
+            color: var(--gold-bright);
+        }
+
+        /* FASE 2: CONTAGEM REGRESSIVA 3-2-1 */
+        .countdown-stage {
+            position: relative;
+            display: grid;
+            place-items: center;
+            width: clamp(220px, 34vw, 380px);
+            height: clamp(220px, 34vw, 380px);
+        }
+        .countdown-ring {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 5px solid rgba(250, 204, 21, 0.6);
+            opacity: 0;
+        }
+        .countdown-ring.burst {
+            animation: ringExpand 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes ringExpand {
+            0% { transform: scale(0.5); opacity: 0.95; border-width: 8px; }
+            100% { transform: scale(1.75); opacity: 0; border-width: 1px; }
+        }
+        .countdown-digit {
+            font-size: clamp(7rem, 22vw, 15rem);
+            font-weight: 900;
+            line-height: 1;
+            color: var(--gold-bright);
+            text-shadow: 0 0 60px rgba(250, 204, 21, 0.7), 0 12px 24px rgba(0, 0, 0, 0.6);
+            font-variant-numeric: tabular-nums;
+        }
+        .countdown-digit.pop {
+            animation: digitPop 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes digitPop {
+            0% { transform: scale(0.35); opacity: 0; }
+            28% { transform: scale(1.16); opacity: 1; }
+            55% { transform: scale(0.98); opacity: 1; }
+            100% { transform: scale(0.92); opacity: 0.85; }
+        }
+        .countdown-caption {
+            font-size: clamp(1.15rem, 2.3vw, 1.8rem);
+            font-weight: 800;
+            color: #dcfce7;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        /* FASE 3: ROLETA & REVELAÇÃO DÍGITO POR DÍGITO */
+        .machine-status {
+            font-size: clamp(1.15rem, 2.4vw, 1.9rem);
+            font-weight: 800;
+            color: var(--gold-bright);
+            text-shadow: 0 4px 18px rgba(0, 0, 0, 0.5);
+            min-height: 2.3em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .reels-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(12px, 2.8vw, 34px);
+        }
+
+        .reel-slot {
+            position: relative;
+            width: clamp(92px, 19vw, 220px);
+            height: clamp(126px, 24vw, 270px);
+            border-radius: clamp(20px, 3vw, 34px);
+            background:
+                linear-gradient(180deg, rgba(4, 20, 12, 0.96) 0%, rgba(16, 62, 38, 0.92) 50%, rgba(4, 20, 12, 0.96) 100%);
+            border: 4px solid rgba(250, 204, 21, 0.38);
+            box-shadow:
+                inset 0 18px 34px rgba(0, 0, 0, 0.65),
+                inset 0 -18px 34px rgba(0, 0, 0, 0.65),
+                0 18px 46px rgba(0, 0, 0, 0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+        .reel-slot::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(255,255,255,0.14) 0%, transparent 25%, transparent 75%, rgba(0,0,0,0.28) 100%);
+            pointer-events: none;
+        }
+        .reel-label {
+            position: absolute;
+            bottom: 8px;
+            font-size: clamp(0.58rem, 0.9vw, 0.72rem);
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: rgba(255, 253, 245, 0.45);
+        }
+        .reel-digit {
+            font-size: clamp(4.5rem, 13vw, 9.5rem);
+            font-weight: 900;
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+            color: #f0fdf4;
+            text-shadow: 0 6px 24px rgba(0, 0, 0, 0.6);
+        }
+        .reel-slot.spinning {
+            border-color: rgba(74, 222, 128, 0.75);
+            box-shadow:
+                inset 0 14px 28px rgba(0, 0, 0, 0.55),
+                0 0 30px rgba(34, 197, 94, 0.35);
+        }
+        .reel-slot.spinning .reel-digit {
+            filter: blur(1.4px);
+            opacity: 0.9;
+        }
+        .reel-slot.locked {
+            background: linear-gradient(160deg, #14532d 0%, #166534 55%, #052e16 100%);
+            border-color: var(--gold);
+            box-shadow:
+                0 0 42px rgba(250, 204, 21, 0.55),
+                inset 0 0 26px rgba(250, 204, 21, 0.25);
+            animation: lockBounce 0.48s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .reel-slot.locked .reel-digit {
+            color: var(--gold-bright);
+            text-shadow: 0 0 30px rgba(250, 204, 21, 0.8), 0 8px 18px rgba(0, 0, 0, 0.6);
+            filter: none;
+            opacity: 1;
+        }
+        .reel-slot.all-locked {
+            animation: goldPulseSlot 1.25s ease-in-out infinite;
+        }
+
+        @keyframes lockBounce {
+            0% { transform: scale(1.18); filter: brightness(1.6); }
+            55% { transform: scale(0.95); }
+            100% { transform: scale(1); filter: brightness(1); }
+        }
+        @keyframes goldPulseSlot {
+            0%, 100% { box-shadow: 0 0 36px rgba(250, 204, 21, 0.5), inset 0 0 22px rgba(250, 204, 21, 0.22); }
+            50% { box-shadow: 0 0 65px rgba(250, 204, 21, 0.9), inset 0 0 34px rgba(250, 204, 21, 0.4); }
+        }
+
+        .ticker-strip {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: nowrap;
+            overflow: hidden;
+            max-width: 720px;
+            width: 100%;
+            min-height: 40px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            font-variant-numeric: tabular-nums;
+            font-weight: 800;
+            font-size: 0.95rem;
+            color: rgba(255, 253, 245, 0.68);
+        }
+        .ticker-strip .hl {
+            color: var(--gold-bright);
+            background: rgba(250, 204, 21, 0.16);
+            padding: 2px 10px;
+            border-radius: 999px;
+        }
+
+        #pauseRevealBox {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            animation: fadeInUp 0.35s ease;
+        }
+        #pauseRevealBox.show {
+            display: flex;
+        }
+
+        /* FASE 4: GRANDE REVELAÇÃO DO GANHADOR */
+        .winner-card {
+            position: relative;
+            width: 100%;
+            max-width: 960px;
+            background:
+                radial-gradient(circle at 50% 0%, rgba(250, 204, 21, 0.25) 0%, transparent 58%),
+                linear-gradient(155deg, rgba(10, 44, 27, 0.96) 0%, rgba(6, 26, 17, 0.97) 62%, rgba(58, 13, 22, 0.96) 100%);
+            border: 4px solid var(--gold);
+            border-radius: 30px;
+            padding: clamp(18px, 3vh, 34px) clamp(20px, 4vw, 48px);
+            box-shadow: 0 28px 80px rgba(0, 0, 0, 0.68), 0 0 60px rgba(250, 204, 21, 0.32);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: clamp(8px, 1.5vh, 16px);
+        }
+
+        .winner-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 20px;
+            border-radius: 999px;
+            font-size: clamp(0.76rem, 1.25vw, 0.96rem);
+            font-weight: 900;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+        .winner-kicker.oficial {
+            background: linear-gradient(135deg, #fde047, #f59e0b);
+            color: #14261a;
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.45);
+        }
+        .winner-kicker.previa {
+            background: rgba(245, 158, 11, 0.22);
+            color: #fde68a;
+            border: 2px dashed #fbbf24;
+        }
+
+        .winner-number-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: linear-gradient(135deg, #16a34a, #15803d);
+            border: 3px solid var(--gold-bright);
+            border-radius: 20px;
+            padding: clamp(6px, 1.2vh, 12px) clamp(20px, 3.2vw, 36px);
+            font-size: clamp(1.6rem, 3.8vw, 3rem);
+            font-weight: 900;
+            color: var(--gold-bright);
+            letter-spacing: 0.06em;
+            font-variant-numeric: tabular-nums;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4), 0 0 28px rgba(250, 204, 21, 0.3);
+        }
+
+        .winner-name {
+            font-size: clamp(2rem, 5.5vw, 4.2rem);
+            font-weight: 900;
+            line-height: 1.08;
+            color: #fff;
+            text-shadow: 0 6px 28px rgba(0, 0, 0, 0.65);
+            word-break: break-word;
+            max-width: 100%;
+        }
+
+        .winner-meta {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            font-size: clamp(0.88rem, 1.35vw, 1.08rem);
+            color: #dcfce7;
+            font-weight: 700;
+        }
+        .meta-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 999px;
+            padding: 6px 14px;
+        }
+        .eye-btn {
+            background: none;
+            border: none;
+            color: var(--gold-bright);
+            cursor: pointer;
+            font-size: 0.95rem;
+            padding: 0 2px;
+            line-height: 1;
+        }
+
+        .winner-brand-footer {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 2px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.14);
+            font-size: 0.85rem;
+            color: rgba(255, 253, 245, 0.8);
+            font-weight: 700;
+        }
+        .winner-mini-cesta {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            object-fit: cover;
+            border: 2px solid var(--gold);
+        }
+
+        .save-status {
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 5px 14px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .save-status.saving {
+            background: rgba(250, 204, 21, 0.16);
+            color: #fef08a;
+        }
+        .save-status.saved {
+            background: rgba(34, 197, 94, 0.2);
+            color: #bbf7d0;
+            border: 1px solid rgba(74, 222, 128, 0.45);
+        }
+        .save-status.error {
+            background: rgba(220, 38, 38, 0.28);
+            color: #fecaca;
+            border: 1px solid rgba(248, 113, 113, 0.6);
+        }
+        .save-status.preview {
+            background: rgba(245, 158, 11, 0.18);
+            color: #fde68a;
+            border: 1px dashed rgba(251, 191, 36, 0.5);
+        }
+
+        .winner-actions {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /* MODAIS & LOGIN */
+        .overlay-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: rgba(4, 15, 10, 0.88);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+        }
+        .overlay-screen.active {
+            display: flex;
+        }
+
+        .dialog-card {
+            background: linear-gradient(155deg, #0d2f1e 0%, #071b11 100%);
+            border: 2px solid rgba(250, 204, 21, 0.45);
+            border-radius: 22px;
+            max-width: 520px;
+            width: 100%;
+            padding: 26px;
+            color: var(--cream);
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+            max-height: 92dvh;
+            overflow-y: auto;
+        }
+        .dialog-card h2 {
+            font-size: 1.32rem;
+            font-weight: 900;
+            margin-bottom: 6px;
+            color: var(--gold-bright);
+        }
+        .dialog-card p {
+            font-size: 0.88rem;
+            color: rgba(255, 253, 245, 0.84);
+            line-height: 1.5;
+            margin-bottom: 14px;
+        }
+        .dialog-input {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1.5px solid rgba(255, 255, 255, 0.25);
+            background: rgba(0, 0, 0, 0.35);
+            color: #fff;
+            font-family: inherit;
+            font-size: 0.98rem;
+            margin-bottom: 12px;
+        }
+        .dialog-input:focus {
+            outline: none;
+            border-color: var(--gold);
+        }
+        .dialog-alert {
+            padding: 10px 12px;
+            border-radius: 12px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            line-height: 1.45;
+            margin-bottom: 12px;
+        }
+        .dialog-alert.warn {
+            background: rgba(245, 158, 11, 0.18);
+            border: 1px solid rgba(251, 191, 36, 0.6);
+            color: #fde68a;
+        }
+        .dialog-alert.err {
+            background: rgba(220, 38, 38, 0.25);
+            border: 1px solid rgba(248, 113, 113, 0.65);
+            color: #fecaca;
+        }
+        .dialog-alert.ok {
+            background: rgba(34, 197, 94, 0.18);
+            border: 1px solid rgba(74, 222, 128, 0.5);
+            color: #bbf7d0;
+        }
+        .dialog-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .d-stat {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 12px;
+            padding: 10px 12px;
+            text-align: center;
+        }
+        .d-stat .v {
+            font-size: 1.55rem;
+            font-weight: 900;
+            color: var(--gold-bright);
+        }
+        .d-stat .l {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            color: rgba(255, 253, 245, 0.7);
+            font-weight: 700;
+        }
+        .dialog-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 8px;
+        }
+        .d-btn {
+            border: none;
+            border-radius: 12px;
+            padding: 12px 14px;
+            font-family: inherit;
+            font-size: 0.88rem;
+            font-weight: 800;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            transition: filter 0.18s;
+        }
+        .d-btn:hover:not(:disabled) { filter: brightness(1.08); }
+        .d-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .d-btn.secondary {
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+        .d-btn.primary {
+            background: linear-gradient(135deg, #22c55e, #15803d);
+            color: #fff;
+            border: 1px solid #86efac;
+        }
+        .d-btn.gold {
+            background: linear-gradient(135deg, #fde047, #d97706);
+            color: #1c1917;
+        }
+
+        /* TOAST */
+        .stage-toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: rgba(0, 0, 0, 0.88);
+            border: 1px solid rgba(250, 204, 21, 0.45);
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 999px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.25s ease;
+            z-index: 150;
+        }
+        .stage-toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        @media (max-width: 780px) {
+            .ready-layout {
+                grid-template-columns: 1fr;
+                text-align: center;
+                gap: 20px;
+            }
+            .prize-frame {
+                max-width: 210px;
+                margin: 0 auto;
+            }
+            .ready-info {
+                align-items: center;
+                text-align: center;
+            }
+            .dialog-actions {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body class="mode-previa">
+
+    <!-- FUNDOS ANIMADOS -->
+    <canvas id="bgCanvas"></canvas>
+    <div class="preview-ribbon" aria-hidden="true"><span>MODO PRÉVIA · ENSAIO</span></div>
+    <canvas id="confettiCanvas"></canvas>
+
+    <!-- PALCO PRINCIPAL -->
+    <div class="stage-shell">
+
+        <!-- BARRA SUPERIOR -->
+        <header class="stage-topbar">
+            <div class="brand-group">
+                <div class="brand-logo">
+                    <img src="./assets/logo-central-kids.png" alt="Central Kids">
+                </div>
+                <div>
+                    <div class="brand-title">Ação entre Amigos · Central Kids</div>
+                    <div class="brand-sub">IEQ Central de Londrina · Cesta de Natal</div>
+                </div>
+                <span id="badgeModo" class="mode-badge previa">🧪 MODO PRÉVIA (ENSAIO — NÃO VALE)</span>
+            </div>
+
+            <nav class="controls-bar" aria-label="Controles do Telão">
+                <button type="button" id="btnToggleModo" class="ctrl-btn switch-official" onclick="alternarModoSolicitado()">
+                    🔴 Ir para OFICIAL
+                </button>
+                <button type="button" id="btnTogglePausa" class="ctrl-btn" onclick="alternarPausaNoNumero()" title="Pausar após revelar o número para perguntar quem ganhou no microfone">
+                    🎤 Pausa no Número: OFF
+                </button>
+                <button type="button" id="btnToggleSom" class="ctrl-btn on" onclick="alternarSom()" title="Ligar/Desligar efeitos sonoros (tecla M)">
+                    🔊 Som
+                </button>
+                <button type="button" id="btnFullscreen" class="ctrl-btn" onclick="alternarTelaCheia()" title="Tela cheia para projeção (tecla F)">
+                    ⛶ Tela Cheia
+                </button>
+                <button type="button" class="ctrl-btn" onclick="recarregarDadosPalco(true)" title="Atualizar lista de números pagos">
+                    🔄 Atualizar
+                </button>
+                <a href="./admin.html" class="ctrl-btn">← Admin</a>
+            </nav>
+        </header>
+
+        <!-- FASES DO SORTEIO -->
+        <main class="stage-main">
+
+            <!-- FASE 1: PALCO PRONTO -->
+            <section id="viewReady" class="phase-view active">
+                <div class="ready-layout">
+                    <div class="prize-frame">
+                        <img src="./assets/cesta-natal.jpg" alt="Cesta de Natal da Ação entre Amigos">
+                        <div class="prize-tag">🎄 Prêmio · Cesta de Natal</div>
+                    </div>
+
+                    <div class="ready-info">
+                        <div id="readyKicker" class="ready-kicker">🧪 Ensaio no Telão · Não Grava Resultado</div>
+                        <h1 class="ready-title">Quem vai levar a <span>Cesta de Natal?</span></h1>
+                        <div class="pool-pill" id="poolPill">
+                            🎟️ <strong id="txtQtdConcorrendo">0</strong> números concorrendo
+                            <span style="opacity:0.7; font-size:0.86em;">(<span id="txtQtdParticipantes">0</span> participantes)</span>
+                        </div>
+
+                        <!-- SELETOR DE BASE (EXIBIDO APENAS NO MODO PRÉVIA) -->
+                        <div class="preview-source-box">
+                            <span><strong>Base da Prévia:</strong></span>
+                            <button type="button" id="btnFonteReal" class="source-pill active" onclick="definirFontePrevia('real')">
+                                Reais pagos (<span id="txtFonteRealQtd">0</span>)
+                            </button>
+                            <button type="button" id="btnFonteDemo" class="source-pill" onclick="definirFontePrevia('demo')">
+                                50 fictícios (ensaio)
+                            </button>
+                        </div>
+
+                        <div>
+                            <button type="button" id="btnIniciarSorteio" class="cta-btn cta-previa" onclick="iniciarFluxoSorteio()">
+                                🧪 INICIAR PRÉVIA DO SORTEIO
+                            </button>
+                        </div>
+
+                        <div class="shortcut-hint">
+                            Atalhos: <kbd>Espaço</kbd> / <kbd>Enter</kbd> iniciar · <kbd>F</kbd> tela cheia · <kbd>M</kbd> som
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MURAL CINTILANTE DOS NÚMEROS PARTICIPANTES -->
+                <div class="pool-marquee" id="poolMarquee" aria-label="Amostra de números participantes"></div>
+            </section>
+
+            <!-- FASE 2: CONTAGEM REGRESSIVA -->
+            <section id="viewCountdown" class="phase-view">
+                <div class="countdown-caption" id="countdownCaption">Preparados?!</div>
+                <div class="countdown-stage">
+                    <div class="countdown-ring" id="countdownRing"></div>
+                    <div class="countdown-digit" id="countdownDigit">3</div>
+                </div>
+                <div style="font-size:1rem; color:rgba(255,253,245,0.75); font-weight:700;" id="countdownSub">
+                    Olhos no telão!
+                </div>
+            </section>
+
+            <!-- FASE 3: ROLETA & REVELAÇÃO DÍGITO POR DÍGITO -->
+            <section id="viewMachine" class="phase-view">
+                <div class="machine-status" id="machineStatus">🎰 Sorteando entre os números confirmados...</div>
+
+                <div class="reels-row">
+                    <div class="reel-slot" id="slot0">
+                        <span class="reel-digit" id="digit0">0</span>
+                        <span class="reel-label">Centena</span>
+                    </div>
+                    <div class="reel-slot" id="slot1">
+                        <span class="reel-digit" id="digit1">0</span>
+                        <span class="reel-label">Dezena</span>
+                    </div>
+                    <div class="reel-slot" id="slot2">
+                        <span class="reel-digit" id="digit2">0</span>
+                        <span class="reel-label">Unidade</span>
+                    </div>
+                </div>
+
+                <div class="ticker-strip" id="tickerStrip"></div>
+
+                <div id="pauseRevealBox">
+                    <button type="button" class="cta-btn cta-reveal" onclick="revelarGanhadorDaPausa()">
+                        🎉 REVELAR GANHADOR (<span style="opacity:0.9">Espaço</span>)
+                    </button>
+                </div>
+            </section>
+
+            <!-- FASE 4: GRANDE REVELAÇÃO -->
+            <section id="viewWinner" class="phase-view">
+                <div class="winner-card">
+                    <div id="winnerKicker" class="winner-kicker previa">🧪 FIM DA PRÉVIA · SIMULAÇÃO (NÃO ESTÁ VALENDO)</div>
+
+                    <div class="winner-number-pill">
+                        <span>NÚMERO</span>
+                        <span id="winnerNumber">000</span>
+                    </div>
+
+                    <div class="winner-name" id="winnerName">Nome do Ganhador</div>
+
+                    <div class="winner-meta">
+                        <span class="meta-chip" id="winnerWhatsappChip">
+                            📱 <span id="winnerWhatsappTexto">(43) 9****-0000</span>
+                            <button type="button" class="eye-btn" id="btnToggleTel" onclick="alternarVisibilidadeTelefone()" title="Mostrar/ocultar telefone completo">👁️</button>
+                        </span>
+                        <span class="meta-chip" id="winnerVendedorChip" style="display:none;">
+                            🤝 <span id="winnerVendedorTexto"></span>
+                        </span>
+                    </div>
+
+                    <div id="saveStatusBadge" class="save-status preview">
+                        🧪 Simulação — nenhum dado foi gravado no banco
+                    </div>
+                    <button type="button" id="btnRetrySave" class="d-btn gold" style="display:none; padding:8px 18px;" onclick="persistirGanhadorOficial()">
+                        ⚠️ Tentar salvar na Ata novamente
+                    </button>
+
+                    <div class="winner-brand-footer">
+                        <img src="./assets/cesta-natal.jpg" alt="Cesta de Natal" class="winner-mini-cesta">
+                        <span>Central Kids · IEQ Central de Londrina · Natal Solidário 2026</span>
+                    </div>
+                </div>
+
+                <div class="winner-actions" id="winnerActions"></div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- TELA DE LOGIN ADMIN -->
+    <div class="overlay-screen active" id="overlayLogin">
+        <div class="dialog-card" style="max-width:420px; text-align:center;">
+            <div style="font-size:2.4rem; margin-bottom:6px;">🔐</div>
+            <h2>Acesso ao Telão do Sorteio</h2>
+            <p>Digite a senha administrativa do Central Kids para acessar o palco de prévia e o sorteio oficial.</p>
+            <form onsubmit="fazerLoginTelao(event)">
+                <input type="password" id="inputSenhaTelao" class="dialog-input" placeholder="Senha do painel..." required autofocus>
+                <div id="erroSenhaTelao" class="dialog-alert err" style="display:none;">
+                    Senha incorreta. Tente novamente.
+                </div>
+                <button type="submit" class="d-btn gold" style="width:100%;">Entrar no Telão →</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL PRÉ-VOO PARA MODO OFICIAL -->
+    <div class="overlay-screen" id="modalConfirmarOficial">
+        <div class="dialog-card">
+            <h2>🔴 Confirmar Palco OFICIAL (Valendo!)</h2>
+            <p>Confira os dados atualizados do sistema antes de armar o telão para o sorteio oficial:</p>
+
+            <div class="dialog-stats">
+                <div class="d-stat">
+                    <div class="v" id="preVooQtdNumeros">0</div>
+                    <div class="l">Números Pagos</div>
+                </div>
+                <div class="d-stat">
+                    <div class="v" id="preVooQtdPessoas">0</div>
+                    <div class="l">Participantes</div>
+                </div>
+            </div>
+
+            <div id="preVooAlertZero" class="dialog-alert err" style="display:none;">
+                ❌ Não há nenhum número com pagamento confirmado no momento. Aprove os pagamentos no Painel Admin antes de iniciar o sorteio oficial.
+            </div>
+
+            <div id="preVooAlertPendentes" class="dialog-alert warn" style="display:none;"></div>
+
+            <div id="preVooAlertAnterior" class="dialog-alert warn" style="display:none;"></div>
+
+            <div id="preVooAlertOk" class="dialog-alert ok" style="display:none;">
+                ✅ Tudo pronto! Nenhum pedido pendente de conferência.
+            </div>
+
+            <label style="display:block; font-size:0.78rem; font-weight:800; color:var(--gold-bright); margin-bottom:5px;">
+                Observação para a Ata Oficial (opcional)
+            </label>
+            <input type="text" id="inputObsOficial" class="dialog-input" value="Sorteio Oficial no Telão · Culto de Natal">
+
+            <div class="dialog-actions">
+                <button type="button" class="d-btn secondary" onclick="fecharModalOficialEFicarPrevia()">
+                    🧪 Ficar na Prévia
+                </button>
+                <button type="button" id="btnConfirmarArmarOficial" class="d-btn primary" onclick="confirmarArmarModoOficial()">
+                    ✅ Confirmar e Armar Palco OFICIAL
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="stage-toast" id="stageToast"></div>
+
+    <script type="module">
+        import {
+            formatarNumeroSorte,
+            formatarTelefone,
+            carregarResumoEPedidos,
+            registrarSorteioOficialAdmin
+        } from './db-service.js?v=7';
+
+        const SESSION_KEY_ADMIN = 'central_kids_admin_auth_ok';
+
+        // ESTADO DA APLICAÇÃO
+        let modo = 'previa'; // 'previa' | 'oficial'
+        let fontePrevia = 'real'; // 'real' | 'demo'
+        let pausaNoNumero = false;
+        let somAtivo = true;
+        let faseAtual = 'ready'; // 'ready' | 'countdown' | 'spinning' | 'paused' | 'winner'
+        let runToken = 0;
+
+        let resumoAtual = null;
+        let poolReal = []; // Array de { numero, pedidoId, nome, whatsapp, vendedor }
+        let poolDemo = [];
+        let ganhadorAtual = null;
+        let mostrarTelefoneCompleto = false;
+        let observacaoOficial = 'Sorteio Oficial no Telão · Culto de Natal';
+        let salvamentoOficialEmCurso = false;
+        let registroSalvoAtual = null;
+        let marqueeTimer = null;
+
+        // ==========================================
+        // BASE FICTÍCIA PARA ENSAIO (SEM EXPOR NOMES)
+        // ==========================================
+        function gerarPoolDemo() {
+            const nomes = [
+                'Ana Beatriz Oliveira', 'Carlos Eduardo Santos', 'Mariana Costa Lima',
+                'João Pedro Almeida', 'Fernanda Souza Rocha', 'Lucas Gabriel Ferreira',
+                'Juliana Mendes Silva', 'Rafael Henrique Dias', 'Camila Vitória Martins',
+                'Mateus Filipe Ribeiro', 'Beatriz Alves Pereira', 'Gabriel Augusto Gomes',
+                'Larissa Cristina Nunes', 'Daniel José Carvalho', 'Sofia Helena Barbosa',
+                'Gustavo Torres Araujo', 'Priscila Ramos Vieira', 'Thiago Moreira Cardoso',
+                'Letícia Campos Teixeira', 'Felipe Andrade Correia', 'Rebeca Soares Freitas',
+                'André Luiz Monteiro', 'Isabela Castro Duarte', 'Bruno César Pinto',
+                'Patrícia Moura Nogueira', 'Samuel Duarte Lopes', 'Aline Borges Cunha',
+                'Pedro Henrique Farias', 'Raquel Tavares Batista', 'Marcos Vinícius Melo',
+                'Natália Barros Machado', 'Emanuel Santana Rezende', 'Débora Azevedo Braga',
+                'Vitor Hugo Cavalcanti', 'Talita Guimarães Peixoto', 'Leonardo Pires Correia',
+                'Estefany Dias Fonseca', 'Davi Lucas Siqueira', 'Amanda Rangel Queiroz',
+                'Isaac Nascimento Brito', 'Miriam Ferraz Coelho', 'Calebe Miranda Macedo',
+                'Sara Cristina Sampaio', 'Josué Franco Monteiro', 'Ester Regina Pacheco',
+                'Jonas Matheus Aguiar', 'Lídia Monteiro Campos', 'Benjamin Castro Neves',
+                'Noemi Duarte Ribeiro', 'Arthur Gabriel Prado'
+            ];
+            const vendedores = ['Tia Ana', 'Central Kids', 'Pedro Kids', 'Tia Júlia', ''];
+            const lista = [];
+            for (let i = 0; i < nomes.length; i++) {
+                const num = formatarNumeroSorte((i * 4) + 1 > 200 ? (i + 1) : (i * 4) + 1);
+                const final4 = String(1100 + i * 73).slice(-4);
+                lista.push({
+                    numero: num,
+                    pedidoId: `demo_${i}`,
+                    nome: nomes[i],
+                    whatsapp: `(43) 99812-${final4}`,
+                    vendedor: vendedores[i % vendedores.length]
+                });
+            }
+            return lista;
+        }
+        poolDemo = gerarPoolDemo();
+
+        // ==========================================
+        // UTILITÁRIOS
+        // ==========================================
+        function showToast(msg) {
+            const el = document.getElementById('stageToast');
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(el._t);
+            el._t = setTimeout(() => el.classList.remove('show'), 3200);
+        }
+
+        function sortearIndiceSeguro(total) {
+            if (total <= 1) return 0;
+            const limit = Math.floor(0x100000000 / total) * total;
+            const buf = new Uint32Array(1);
+            do {
+                crypto.getRandomValues(buf);
+            } while (buf[0] >= limit);
+            return buf[0] % total;
+        }
+
+        function mascararWhatsapp(tel) {
+            const d = String(tel || '').replace(/\D/g, '');
+            if (d.length >= 11) {
+                return `(${d.slice(0, 2)}) ${d.slice(2, 3)}****-${d.slice(-4)}`;
+            }
+            if (d.length === 10) {
+                return `(${d.slice(0, 2)}) ****-${d.slice(-4)}`;
+            }
+            return 'Confirmado';
+        }
+
+        function obterPoolAtivo() {
+            if (modo === 'oficial') return poolReal;
+            return fontePrevia === 'demo' ? poolDemo : poolReal;
+        }
+
+        function contarParticipantesDistintos(pool) {
+            return new Set(pool.map(item => item.pedidoId || `${item.nome}|${item.whatsapp}`)).size;
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        // ==========================================
+        // MOTOR DE ÁUDIO (WEB AUDIO API)
+        // ==========================================
+        const SoundEngine = {
+            ctx: null,
+            ensure() {
+                if (!somAtivo) return null;
+                try {
+                    if (!this.ctx) {
+                        const AC = window.AudioContext || window.webkitAudioContext;
+                        if (!AC) return null;
+                        this.ctx = new AC();
+                    }
+                    if (this.ctx.state === 'suspended') {
+                        this.ctx.resume().catch(() => {});
+                    }
+                    return this.ctx;
+                } catch {
+                    return null;
+                }
+            },
+            tone(freq, duration = 0.12, type = 'triangle', gainPeak = 0.18, startOffset = 0) {
+                const ctx = this.ensure();
+                if (!ctx) return;
+                try {
+                    const now = ctx.currentTime + startOffset;
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, now);
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.012);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + duration + 0.02);
+                } catch {}
+            },
+            playCountdown(step) {
+                if (step === 3) this.tone(330, 0.28, 'sine', 0.22);
+                else if (step === 2) this.tone(392, 0.28, 'sine', 0.24);
+                else if (step === 1) this.tone(523.25, 0.36, 'triangle', 0.26);
+            },
+            playTick(pitchFactor = 1) {
+                this.tone(420 * pitchFactor, 0.045, 'square', 0.06);
+            },
+            playDigitLock(index) {
+                if (index === 0) {
+                    this.tone(523.25, 0.32, 'triangle', 0.24, 0);
+                    this.tone(659.25, 0.28, 'sine', 0.14, 0.05);
+                } else if (index === 1) {
+                    this.tone(659.25, 0.34, 'triangle', 0.25, 0);
+                    this.tone(783.99, 0.32, 'sine', 0.16, 0.05);
+                } else {
+                    this.tone(783.99, 0.48, 'triangle', 0.26, 0);
+                    this.tone(1046.5, 0.56, 'sine', 0.22, 0.06);
+                }
+            },
+            playSuspensePulse() {
+                this.tone(196, 0.22, 'sine', 0.2, 0);
+                this.tone(246.94, 0.24, 'sine', 0.12, 0.12);
+            },
+            playFanfare() {
+                const notes = [
+                    [523.25, 0.00, 0.18],
+                    [659.25, 0.14, 0.18],
+                    [783.99, 0.28, 0.22],
+                    [1046.5, 0.44, 0.55],
+                    [783.99, 0.44, 0.45],
+                    [659.25, 0.44, 0.45],
+                    [880.00, 0.78, 0.18],
+                    [1046.5, 0.94, 0.85],
+                    [1318.5, 0.94, 0.85]
+                ];
+                notes.forEach(([f, off, dur]) => this.tone(f, dur, 'triangle', 0.18, off));
+            }
+        };
+
+        // ==========================================
+        // CANVAS DE FUNDO (ESTRELAS E BRILHOS DE NATAL)
+        // ==========================================
+        const bgCanvas = document.getElementById('bgCanvas');
+        const bgCtx = bgCanvas.getContext('2d');
+        let bgParticles = [];
+
+        function resizeCanvases() {
+            bgCanvas.width = window.innerWidth;
+            bgCanvas.height = window.innerHeight;
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+        }
+
+        function initBgParticles() {
+            bgParticles = [];
+            const count = Math.min(85, Math.floor((window.innerWidth * window.innerHeight) / 17000));
+            for (let i = 0; i < count; i++) {
+                const isGold = Math.random() < 0.42;
+                bgParticles.push({
+                    x: Math.random() * bgCanvas.width,
+                    y: Math.random() * bgCanvas.height,
+                    r: isGold ? (Math.random() * 2.2 + 0.8) : (Math.random() * 2.6 + 0.8),
+                    vx: (Math.random() - 0.5) * 0.25,
+                    vy: Math.random() * 0.42 + 0.14,
+                    alpha: Math.random() * 0.65 + 0.2,
+                    phase: Math.random() * Math.PI * 2,
+                    color: isGold ? '254, 240, 138' : '255, 255, 255'
+                });
+            }
+        }
+
+        function animateBg() {
+            bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+            for (const p of bgParticles) {
+                p.phase += 0.024;
+                p.x += p.vx + Math.sin(p.phase * 0.6) * 0.18;
+                p.y += p.vy;
+                if (p.y > bgCanvas.height + 10) { p.y = -10; p.x = Math.random() * bgCanvas.width; }
+                if (p.x < -10) p.x = bgCanvas.width + 10;
+                if (p.x > bgCanvas.width + 10) p.x = -10;
+                const a = p.alpha * (0.62 + 0.38 * Math.sin(p.phase));
+                bgCtx.beginPath();
+                bgCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                bgCtx.fillStyle = `rgba(${p.color}, ${a.toFixed(3)})`;
+                bgCtx.fill();
+            }
+            requestAnimationFrame(animateBg);
+        }
+
+        // ==========================================
+        // CANVAS DE CONFETE FESTIVO
+        // ==========================================
+        const confettiCanvas = document.getElementById('confettiCanvas');
+        const cfCtx = confettiCanvas.getContext('2d');
+        let confettis = [];
+        let cfRunning = false;
+
+        function launchConfetti(burstCount = 130) {
+            const palette = ['#fde047', '#f59e0b', '#22c55e', '#4ade80', '#dc2626', '#ffffff'];
+            const w = confettiCanvas.width;
+            const h = confettiCanvas.height;
+            for (let i = 0; i < burstCount; i++) {
+                const fromLeft = i % 2 === 0;
+                const x = fromLeft ? w * 0.08 : w * 0.92;
+                const y = h * (0.58 + Math.random() * 0.18);
+                const angle = fromLeft
+                    ? (-Math.PI / 2.2) + (Math.random() - 0.5) * 0.85
+                    : (-Math.PI + Math.PI / 2.2) + (Math.random() - 0.5) * 0.85;
+                const speed = 11 + Math.random() * 14;
+                confettis.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 4,
+                    size: 7 + Math.random() * 7,
+                    color: palette[Math.floor(Math.random() * palette.length)],
+                    rot: Math.random() * 360,
+                    vRot: (Math.random() - 0.5) * 14,
+                    tilt: Math.random() * Math.PI,
+                    vTilt: 0.08 + Math.random() * 0.12,
+                    life: 1
+                });
+            }
+            if (!cfRunning) {
+                cfRunning = true;
+                requestAnimationFrame(animateConfetti);
+            }
+        }
+
+        function animateConfetti() {
+            cfCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            confettis = confettis.filter(c => c.y < confettiCanvas.height + 40 && c.life > 0.02);
+            for (const c of confettis) {
+                c.x += c.vx;
+                c.y += c.vy;
+                c.vy += 0.36;
+                c.vx *= 0.992;
+                c.rot += c.vRot;
+                c.tilt += c.vTilt;
+                if (c.y > confettiCanvas.height * 0.85) c.life -= 0.015;
+
+                cfCtx.save();
+                cfCtx.translate(c.x, c.y);
+                cfCtx.rotate((c.rot * Math.PI) / 180);
+                cfCtx.globalAlpha = Math.max(0, c.life);
+                cfCtx.fillStyle = c.color;
+                cfCtx.fillRect(-c.size / 2, -(c.size * Math.cos(c.tilt)) / 2, c.size, c.size * 0.65);
+                cfCtx.restore();
+            }
+            if (confettis.length > 0) {
+                requestAnimationFrame(animateConfetti);
+            } else {
+                cfRunning = false;
+            }
+        }
+
+        window.dispararMaisConfete = function() {
+            launchConfetti(110);
+            SoundEngine.tone(783.99, 0.15, 'triangle', 0.12);
+        };
+
+        window.addEventListener('resize', resizeCanvases);
+        resizeCanvases();
+        initBgParticles();
+        animateBg();
+
+        // ==========================================
+        // AUTENTICAÇÃO
+        // ==========================================
+        window.fazerLoginTelao = async function(e) {
+            e.preventDefault();
+            const senha = (document.getElementById('inputSenhaTelao').value || '').trim().toLowerCase();
+            if (senha === 'centralkids') {
+                sessionStorage.setItem(SESSION_KEY_ADMIN, 'true');
+                document.getElementById('erroSenhaTelao').style.display = 'none';
+                document.getElementById('overlayLogin').classList.remove('active');
+                await inicializarAposLogin();
+            } else {
+                document.getElementById('erroSenhaTelao').style.display = 'block';
+                document.getElementById('inputSenhaTelao').select();
+            }
+        };
+
+        // ==========================================
+        // CARREGAMENTO DE DADOS DO FIRESTORE
+        // ==========================================
+        window.recarregarDadosPalco = async function(notificar = false) {
+            try {
+                resumoAtual = await carregarResumoEPedidos();
+                const mapa = resumoAtual.mapaNumerosOcupados || {};
+                poolReal = Object.keys(mapa).sort().map(num => ({
+                    numero: formatarNumeroSorte(num),
+                    pedidoId: mapa[num].pedidoId || '',
+                    nome: mapa[num].nome || 'Participante',
+                    whatsapp: mapa[num].whatsapp || '',
+                    vendedor: mapa[num].vendedor || ''
+                }));
+                document.getElementById('txtFonteRealQtd').textContent = poolReal.length;
+                if (modo === 'previa' && poolReal.length === 0) {
+                    fontePrevia = 'demo';
+                }
+                atualizarUIPalco();
+                if (notificar) {
+                    showToast(`Atualizado: ${poolReal.length} número(s) pago(s) confirmado(s).`);
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('Erro ao carregar dados: ' + (err.message || err));
+            }
+        };
+
+        // ==========================================
+        // CONTROLE DE MODOS E FASES
+        // ==========================================
+        function setPhase(phase) {
+            faseAtual = phase;
+            document.body.classList.toggle('phase-active', phase !== 'ready');
+            document.getElementById('viewReady').classList.toggle('active', phase === 'ready');
+            document.getElementById('viewCountdown').classList.toggle('active', phase === 'countdown');
+            document.getElementById('viewMachine').classList.toggle('active', phase === 'spinning' || phase === 'paused');
+            document.getElementById('viewWinner').classList.toggle('active', phase === 'winner');
+        }
+
+        function atualizarUIPalco() {
+            const isOficial = modo === 'oficial';
+            document.body.classList.toggle('mode-previa', !isOficial);
+            document.body.classList.toggle('mode-oficial', isOficial);
+
+            const badge = document.getElementById('badgeModo');
+            const btnToggleModo = document.getElementById('btnToggleModo');
+            const readyKicker = document.getElementById('readyKicker');
+            const btnIniciar = document.getElementById('btnIniciarSorteio');
+
+            if (isOficial) {
+                badge.className = 'mode-badge oficial';
+                badge.innerHTML = `<span class="live-dot"></span> SORTEIO OFICIAL · VALENDO!`;
+                btnToggleModo.className = 'ctrl-btn';
+                btnToggleModo.textContent = '🧪 Voltar p/ Prévia';
+                readyKicker.textContent = '🏆 Sorteio Oficial · IEQ Central de Londrina';
+                btnIniciar.className = 'cta-btn cta-official';
+                btnIniciar.textContent = '✨ INICIAR SORTEIO OFICIAL (VALENDO!) ✨';
+            } else {
+                badge.className = 'mode-badge previa';
+                badge.textContent = '🧪 MODO PRÉVIA (ENSAIO — NÃO VALE)';
+                btnToggleModo.className = 'ctrl-btn switch-official';
+                btnToggleModo.textContent = '🔴 Ir para OFICIAL';
+                readyKicker.textContent = '🧪 Ensaio no Telão · Não Grava Resultado';
+                btnIniciar.className = 'cta-btn cta-previa';
+                btnIniciar.textContent = '🧪 INICIAR PRÉVIA DO SORTEIO';
+            }
+
+            const pool = obterPoolAtivo();
+            const pessoas = contarParticipantesDistintos(pool);
+            document.getElementById('txtQtdConcorrendo').textContent = pool.length;
+            document.getElementById('txtQtdParticipantes').textContent = pessoas;
+            btnIniciar.disabled = pool.length === 0;
+
+            document.getElementById('btnFonteReal').classList.toggle('active', fontePrevia === 'real');
+            document.getElementById('btnFonteDemo').classList.toggle('active', fontePrevia === 'demo');
+
+            renderizarMuralParticipantes(pool);
+        }
+
+        function renderizarMuralParticipantes(pool) {
+            const box = document.getElementById('poolMarquee');
+            if (marqueeTimer) {
+                clearInterval(marqueeTimer);
+                marqueeTimer = null;
+            }
+            if (!pool.length) {
+                box.innerHTML = `<span style="color:rgba(255,253,245,0.65); font-size:0.86rem; font-weight:700;">Nenhum número pago disponível ainda. Na Prévia, escolha "50 fictícios (ensaio)".</span>`;
+                return;
+            }
+            const amostra = pool.slice(0, 26);
+            box.innerHTML = amostra.map(item => `<span class="pool-chip">${item.numero}</span>`).join('') +
+                (pool.length > 26 ? `<span style="font-size:0.78rem; color:rgba(255,253,245,0.65); font-weight:700; margin-left:4px;">+${pool.length - 26} números</span>` : '');
+
+            const chips = Array.from(box.querySelectorAll('.pool-chip'));
+            if (chips.length > 0) {
+                marqueeTimer = setInterval(() => {
+                    chips.forEach(c => c.classList.remove('lit'));
+                    const idx = Math.floor(Math.random() * chips.length);
+                    chips[idx]?.classList.add('lit');
+                }, 480);
+            }
+        }
+
+        window.definirFontePrevia = function(fonte) {
+            if (fonte === 'real' && poolReal.length === 0) {
+                showToast('Ainda não há números pagos reais. Mantendo 50 fictícios para o ensaio.');
+                return;
+            }
+            fontePrevia = fonte;
+            atualizarUIPalco();
+        };
+
+        window.alternarPausaNoNumero = function() {
+            pausaNoNumero = !pausaNoNumero;
+            const btn = document.getElementById('btnTogglePausa');
+            btn.textContent = `🎤 Pausa no Número: ${pausaNoNumero ? 'ON' : 'OFF'}`;
+            btn.classList.toggle('on', pausaNoNumero);
+            showToast(pausaNoNumero
+                ? 'Pausa ativada: o telão pausa no número antes de revelar o nome.'
+                : 'Pausa desativada: o nome será revelado automaticamente.');
+        };
+
+        window.alternarSom = function() {
+            somAtivo = !somAtivo;
+            const btn = document.getElementById('btnToggleSom');
+            btn.textContent = somAtivo ? '🔊 Som' : '🔇 Mudo';
+            btn.classList.toggle('on', somAtivo);
+            if (somAtivo) SoundEngine.tone(587.33, 0.1, 'triangle', 0.12);
+        };
+
+        window.alternarTelaCheia = async function() {
+            try {
+                if (!document.fullscreenElement) {
+                    await document.documentElement.requestFullscreen();
+                } else {
+                    await document.exitFullscreen();
+                }
+            } catch {
+                showToast('Seu navegador não permitiu alternar tela cheia automaticamente.');
+            }
+        };
+
+        document.addEventListener('fullscreenchange', () => {
+            document.getElementById('btnFullscreen').textContent = document.fullscreenElement ? '🡼 Sair Tela Cheia' : '⛶ Tela Cheia';
+        });
+
+        // ==========================================
+        // MODAL PRÉ-VOO PARA MODO OFICIAL
+        // ==========================================
+        window.alternarModoSolicitado = async function() {
+            runToken++; // interrompe animação anterior se houver
+            if (modo === 'previa') {
+                await abrirModalConfirmarOficial();
+            } else {
+                modo = 'previa';
+                setPhase('ready');
+                atualizarUIPalco();
+                showToast('Você voltou para o Modo Prévia (não grava resultado).');
+            }
+        };
+
+        window.abrirModalConfirmarOficial = async function() {
+            await recarregarDadosPalco(false);
+            const totalNums = poolReal.length;
+            const totalPessoas = contarParticipantesDistintos(poolReal);
+            document.getElementById('preVooQtdNumeros').textContent = totalNums;
+            document.getElementById('preVooQtdPessoas').textContent = totalPessoas;
+
+            const pedidos = resumoAtual?.pedidos || [];
+            const pedAguard = pedidos.filter(p => p.statusEfetivo === 'reservado_aguardando').length;
+            const pedComp = pedidos.filter(p => p.statusEfetivo === 'comprovante_enviado').length;
+            const pedSemComp = pedidos.filter(p => p.statusEfetivo === 'declarado_sem_comprovante').length;
+            const totalPend = pedAguard + pedComp + pedSemComp;
+
+            const elZero = document.getElementById('preVooAlertZero');
+            const elPend = document.getElementById('preVooAlertPendentes');
+            const elAnt = document.getElementById('preVooAlertAnterior');
+            const elOk = document.getElementById('preVooAlertOk');
+            const btnConfirmar = document.getElementById('btnConfirmarArmarOficial');
+
+            elZero.style.display = totalNums === 0 ? 'block' : 'none';
+            btnConfirmar.disabled = totalNums === 0;
+
+            if (totalPend > 0) {
+                elPend.style.display = 'block';
+                elPend.innerHTML = `⚠️ Há <strong>${totalPend} pedido(s) pendente(s)</strong> (${pedComp} com comprovante, ${pedSemComp} sem comprovante, ${pedAguard} aguardando Pix). Eles <strong>NÃO</strong> participam até serem aprovados no <a href="./admin.html" style="color:#fef08a;text-decoration:underline;">Painel Admin</a>.`;
+                elOk.style.display = 'none';
+            } else {
+                elPend.style.display = 'none';
+                elOk.style.display = totalNums > 0 ? 'block' : 'none';
+            }
+
+            const sorteios = resumoAtual?.config?.sorteios || [];
+            if (sorteios.length > 0) {
+                const ultimo = sorteios[sorteios.length - 1];
+                elAnt.style.display = 'block';
+                elAnt.innerHTML = `📜 Já existe <strong>${sorteios.length} sorteio(s) oficial(is)</strong> registrado(s). Último: número <strong>${ultimo.numero}</strong> (${ultimo.nome} — ${ultimo.realizadoEmTexto || ''}). Só continue se for realizar um novo sorteio oficial.`;
+            } else {
+                elAnt.style.display = 'none';
+            }
+
+            document.getElementById('modalConfirmarOficial').classList.add('active');
+        };
+
+        window.fecharModalOficialEFicarPrevia = function() {
+            document.getElementById('modalConfirmarOficial').classList.remove('active');
+            modo = 'previa';
+            setPhase('ready');
+            atualizarUIPalco();
+        };
+
+        window.confirmarArmarModoOficial = function() {
+            if (poolReal.length === 0) return;
+            observacaoOficial = (document.getElementById('inputObsOficial').value || '').trim() || 'Sorteio Oficial no Telão · Culto de Natal';
+            document.getElementById('modalConfirmarOficial').classList.remove('active');
+            modo = 'oficial';
+            setPhase('ready');
+            atualizarUIPalco();
+            showToast('Palco OFICIAL armado! Clique em Iniciar ou pressione Espaço quando estiver pronto.');
+        };
+
+        // ==========================================
+        // COREOGRAFIA DO SORTEIO (SUSPENSE TOTAL!)
+        // ==========================================
+        window.iniciarFluxoSorteio = async function() {
+            if (faseAtual === 'countdown' || faseAtual === 'spinning') return;
+
+            const pool = obterPoolAtivo();
+            if (!pool.length) {
+                showToast('Não há números disponíveis para sortear.');
+                return;
+            }
+
+            SoundEngine.ensure();
+            const token = ++runToken;
+            mostrarTelefoneCompleto = false;
+            registroSalvoAtual = null;
+
+            // Escolhe o ganhador com uniformidade criptográfica ANTES da coreografia
+            const idxGanhador = sortearIndiceSeguro(pool.length);
+            ganhadorAtual = pool[idxGanhador];
+            const digitosAlvo = ganhadorAtual.numero.split(''); // ['0', '7', '4']
+
+            // FASE 2: Contagem Regressiva 3 - 2 - 1
+            setPhase('countdown');
+            const captions = { 3: 'Preparados?!', 2: 'Muita expectativa...', 1: 'Agora vai!' };
+            const cdDigit = document.getElementById('countdownDigit');
+            const cdRing = document.getElementById('countdownRing');
+            const cdCap = document.getElementById('countdownCaption');
+
+            for (const step of [3, 2, 1]) {
+                if (token !== runToken) return;
+                cdCap.textContent = captions[step];
+                cdDigit.textContent = String(step);
+                cdDigit.classList.remove('pop');
+                cdRing.classList.remove('burst');
+                void cdDigit.offsetWidth;
+                cdDigit.classList.add('pop');
+                cdRing.classList.add('burst');
+                SoundEngine.playCountdown(step);
+                await sleep(920);
+            }
+
+            if (token !== runToken) return;
+
+            // FASE 3: Roleta + Revelação Dígito por Dígito
+            setPhase('spinning');
+            const slots = [0, 1, 2].map(i => document.getElementById(`slot${i}`));
+            const digitsEl = [0, 1, 2].map(i => document.getElementById(`digit${i}`));
+            const statusEl = document.getElementById('machineStatus');
+            const tickerEl = document.getElementById('tickerStrip');
+            const pauseBox = document.getElementById('pauseRevealBox');
+
+            pauseBox.classList.remove('show');
+            slots.forEach(s => s.classList.remove('locked', 'all-locked', 'spinning'));
+            slots.forEach(s => s.classList.add('spinning'));
+
+            const centenasValidas = [...new Set(pool.map(p => p.numero[0]))];
+            if (!centenasValidas.length) centenasValidas.push('0', '1', '2');
+
+            const atualizarTicker = () => {
+                const samples = [];
+                for (let i = 0; i < 7; i++) {
+                    samples.push(pool[Math.floor(Math.random() * pool.length)].numero);
+                }
+                tickerEl.innerHTML = samples.map((n, idx) =>
+                    idx === 3 ? `<span class="hl">${n}</span>` : `<span>${n}</span>`
+                ).join('');
+            };
+
+            // Etapa 3a: Giro acelerado geral (~3.2s)
+            statusEl.textContent = modo === 'oficial'
+                ? '🎰 Sorteando entre os números confirmados...'
+                : '🧪 Girando prévia do sorteio...';
+            const inicio = performance.now();
+            let tickCount = 0;
+            while (performance.now() - inicio < 3200) {
+                if (token !== runToken) return;
+                const amostra = pool[Math.floor(Math.random() * pool.length)].numero;
+                digitsEl[0].textContent = amostra[0];
+                digitsEl[1].textContent = amostra[1];
+                digitsEl[2].textContent = amostra[2];
+                if (tickCount % 2 === 0) atualizarTicker();
+                if (tickCount % 2 === 0) SoundEngine.playTick(1 + (tickCount % 4) * 0.08);
+                tickCount++;
+                const elapsed = performance.now() - inicio;
+                await sleep(elapsed < 2200 ? 60 : 88);
+            }
+
+            // Etapa 3b: Travar Dígito 1 (Centena)
+            for (let k = 0; k < 8; k++) {
+                if (token !== runToken) return;
+                digitsEl[0].textContent = centenasValidas[k % centenasValidas.length];
+                digitsEl[1].textContent = String(Math.floor(Math.random() * 10));
+                digitsEl[2].textContent = String(Math.floor(Math.random() * 10));
+                SoundEngine.playTick(1.1);
+                await sleep(90 + k * 14);
+            }
+            if (token !== runToken) return;
+            digitsEl[0].textContent = digitosAlvo[0];
+            slots[0].classList.remove('spinning');
+            slots[0].classList.add('locked');
+            SoundEngine.playDigitLock(0);
+            statusEl.textContent = '✨ Primeiro dígito revelado...';
+
+            // Etapa 3c: Travar Dígito 2 (Dezena, ~1.8s depois)
+            const t2 = performance.now();
+            let step2 = 0;
+            while (performance.now() - t2 < 1750) {
+                if (token !== runToken) return;
+                digitsEl[1].textContent = String(Math.floor(Math.random() * 10));
+                digitsEl[2].textContent = String(Math.floor(Math.random() * 10));
+                if (step2 % 2 === 0) {
+                    SoundEngine.playTick(1.22);
+                    atualizarTicker();
+                }
+                step2++;
+                await sleep(75 + (performance.now() - t2) * 0.045);
+            }
+            if (token !== runToken) return;
+            digitsEl[1].textContent = digitosAlvo[1];
+            slots[1].classList.remove('spinning');
+            slots[1].classList.add('locked');
+            SoundEngine.playDigitLock(1);
+            statusEl.textContent = '🔥 Segundo dígito revelado! Atenção...';
+
+            // Etapa 3d: Travar Dígito 3 (Unidade, desaceleração dramática!)
+            const t3 = performance.now();
+            while (performance.now() - t3 < 1300) {
+                if (token !== runToken) return;
+                digitsEl[2].textContent = String(Math.floor(Math.random() * 10));
+                SoundEngine.playTick(1.3);
+                await sleep(85);
+            }
+            const ultimosDelays = [140, 175, 220, 275, 340, 420];
+            let ultimoMostrado = -1;
+            for (const delay of ultimosDelays) {
+                if (token !== runToken) return;
+                let nRand = Math.floor(Math.random() * 10);
+                if (nRand === ultimoMostrado) nRand = (nRand + 3) % 10;
+                ultimoMostrado = nRand;
+                digitsEl[2].textContent = String(nRand);
+                SoundEngine.playTick(1.42);
+                await sleep(delay);
+            }
+            if (token !== runToken) return;
+            digitsEl[2].textContent = digitosAlvo[2];
+            slots[2].classList.remove('spinning');
+            slots[2].classList.add('locked');
+            slots.forEach(s => s.classList.add('all-locked'));
+            SoundEngine.playDigitLock(2);
+            tickerEl.innerHTML = `<span class="hl">NÚMERO SORTEADO: ${ganhadorAtual.numero}</span>`;
+
+            // Etapa 3e: Momento "Quem tem o número XXX?"
+            if (pausaNoNumero) {
+                faseAtual = 'paused';
+                statusEl.textContent = `🎤 Quem tem o número ${ganhadorAtual.numero}?! Levante a mão!`;
+                pauseBox.classList.add('show');
+                SoundEngine.playSuspensePulse();
+                return;
+            }
+
+            statusEl.textContent = `🥁 Conferindo o ganhador do número ${ganhadorAtual.numero}...`;
+            await sleep(750);
+            if (token !== runToken) return;
+            SoundEngine.playSuspensePulse();
+            await sleep(950);
+            if (token !== runToken) return;
+            SoundEngine.playSuspensePulse();
+            await sleep(900);
+            if (token !== runToken) return;
+
+            abrirGrandeRevelacao();
+        };
+
+        window.revelarGanhadorDaPausa = function() {
+            if (faseAtual !== 'paused' || !ganhadorAtual) return;
+            abrirGrandeRevelacao();
+        };
+
+        // ==========================================
+        // FASE 4: GRANDE REVELAÇÃO + PERSISTÊNCIA OFICIAL
+        // ==========================================
+        function abrirGrandeRevelacao() {
+            if (!ganhadorAtual) return;
+            setPhase('winner');
+
+            const isOficial = modo === 'oficial';
+            const kicker = document.getElementById('winnerKicker');
+            kicker.className = `winner-kicker ${isOficial ? 'oficial' : 'previa'}`;
+            kicker.textContent = isOficial
+                ? '🏆 PARABÉNS! TEMOS UM(A) GANHADOR(A)!'
+                : '🧪 FIM DA PRÉVIA · SIMULAÇÃO (NÃO ESTÁ VALENDO)';
+
+            document.getElementById('winnerNumber').textContent = ganhadorAtual.numero;
+            document.getElementById('winnerName').textContent = ganhadorAtual.nome;
+
+            mostrarTelefoneCompleto = false;
+            atualizarTextoTelefoneGanhador();
+
+            const vendChip = document.getElementById('winnerVendedorChip');
+            if (ganhadorAtual.vendedor) {
+                vendChip.style.display = 'inline-flex';
+                document.getElementById('winnerVendedorTexto').textContent = `Indicado por: ${ganhadorAtual.vendedor}`;
+            } else {
+                vendChip.style.display = 'none';
+            }
+
+            const actionsEl = document.getElementById('winnerActions');
+            if (isOficial) {
+                actionsEl.innerHTML = `
+                    <button type="button" class="ctrl-btn on" style="padding:10px 18px; font-size:0.86rem;" onclick="dispararMaisConfete()">🎉 Mais Confete</button>
+                    <a href="./admin.html" class="ctrl-btn" style="padding:10px 18px; font-size:0.86rem;">📋 Ver no Painel Admin</a>
+                    <button type="button" class="ctrl-btn" style="padding:10px 18px; font-size:0.86rem;" onclick="abrirModalConfirmarOficial()">🔄 Novo Sorteio Oficial</button>
+                `;
+            } else {
+                actionsEl.innerHTML = `
+                    <button type="button" class="ctrl-btn on" style="padding:10px 18px; font-size:0.86rem;" onclick="voltarParaPronto()">🔄 Repetir Prévia</button>
+                    <button type="button" class="ctrl-btn" style="padding:10px 18px; font-size:0.86rem;" onclick="dispararMaisConfete()">🎉 Mais Confete</button>
+                    <button type="button" class="ctrl-btn switch-official" style="padding:10px 18px; font-size:0.86rem;" onclick="abrirModalConfirmarOficial()">🔴 Preparar Sorteio OFICIAL (Valendo!)</button>
+                `;
+            }
+
+            // Confete + Fanfarra!
+            launchConfetti(150);
+            setTimeout(() => launchConfetti(100), 650);
+            SoundEngine.playFanfare();
+
+            // Persistência SOMENTE no Modo Oficial
+            const statusSave = document.getElementById('saveStatusBadge');
+            const btnRetry = document.getElementById('btnRetrySave');
+            btnRetry.style.display = 'none';
+
+            if (isOficial) {
+                persistirGanhadorOficial();
+            } else {
+                statusSave.className = 'save-status preview';
+                statusSave.textContent = '🧪 Simulação — nenhum dado foi gravado no banco';
+            }
+        }
+
+        window.persistirGanhadorOficial = async function() {
+            if (modo !== 'oficial' || !ganhadorAtual || salvamentoOficialEmCurso || registroSalvoAtual) return;
+            salvamentoOficialEmCurso = true;
+            const statusSave = document.getElementById('saveStatusBadge');
+            const btnRetry = document.getElementById('btnRetrySave');
+            btnRetry.style.display = 'none';
+            statusSave.className = 'save-status saving';
+            statusSave.textContent = '💾 Gravando resultado na Ata Oficial...';
+
+            try {
+                const reg = await registrarSorteioOficialAdmin({
+                    modo: 'telao',
+                    numeroPreSorteado: ganhadorAtual.numero,
+                    observacao: observacaoOficial
+                });
+                registroSalvoAtual = reg;
+                const hora = new Date(reg.realizadoEm || Date.now()).toLocaleTimeString('pt-BR', {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    timeZone: 'America/Sao_Paulo'
+                });
+                statusSave.className = 'save-status saved';
+                statusSave.textContent = `✅ Registrado na Ata Oficial às ${hora} (${reg.idSorteio})`;
+                // Atualiza resumo em background sem mexer na tela do vencedor
+                carregarResumoEPedidos().then(r => { resumoAtual = r; }).catch(() => {});
+            } catch (err) {
+                console.error('Erro ao salvar sorteio oficial:', err);
+                statusSave.className = 'save-status error';
+                statusSave.textContent = `⚠️ Não foi possível gravar na Ata agora (${err.message || 'sem conexão'})`;
+                btnRetry.style.display = 'inline-block';
+            } finally {
+                salvamentoOficialEmCurso = false;
+            }
+        };
+
+        window.voltarParaPronto = function() {
+            runToken++;
+            setPhase('ready');
+            atualizarUIPalco();
+        };
+
+        function atualizarTextoTelefoneGanhador() {
+            const el = document.getElementById('winnerWhatsappTexto');
+            const btn = document.getElementById('btnToggleTel');
+            if (!ganhadorAtual) return;
+            const raw = ganhadorAtual.whatsapp || '';
+            el.textContent = mostrarTelefoneCompleto ? (formatarTelefone(raw) || raw) : mascararWhatsapp(raw);
+            btn.title = mostrarTelefoneCompleto ? 'Ocultar telefone completo' : 'Mostrar telefone completo';
+        }
+
+        window.alternarVisibilidadeTelefone = function() {
+            mostrarTelefoneCompleto = !mostrarTelefoneCompleto;
+            atualizarTextoTelefoneGanhador();
+        };
+
+        // ==========================================
+        // ATALHOS DE TECLADO
+        // ==========================================
+        document.addEventListener('keydown', (e) => {
+            const tag = (e.target?.tagName || '').toUpperCase();
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+            if (document.getElementById('overlayLogin').classList.contains('active')) return;
+            if (document.getElementById('modalConfirmarOficial').classList.contains('active')) return;
+
+            const k = e.key.toLowerCase();
+            if (e.code === 'Space' || e.key === 'Enter') {
+                if (faseAtual === 'ready') {
+                    e.preventDefault();
+                    iniciarFluxoSorteio();
+                } else if (faseAtual === 'paused') {
+                    e.preventDefault();
+                    revelarGanhadorDaPausa();
+                }
+            } else if (k === 'f') {
+                e.preventDefault();
+                alternarTelaCheia();
+            } else if (k === 'm') {
+                e.preventDefault();
+                alternarSom();
+            } else if (k === 'c' && faseAtual === 'winner') {
+                e.preventDefault();
+                dispararMaisConfete();
+            }
+        });
+
+        // ==========================================
+        // INICIALIZAÇÃO
+        // ==========================================
+        async function inicializarAposLogin() {
+            const params = new URLSearchParams(window.location.search);
+            const modoUrl = (params.get('modo') || 'previa').toLowerCase();
+
+            await recarregarDadosPalco(false);
+
+            if (modoUrl === 'oficial') {
+                modo = 'previa'; // mantém prévia segura até confirmar no modal pré-voo
+                atualizarUIPalco();
+                await abrirModalConfirmarOficial();
+            } else {
+                modo = 'previa';
+                setPhase('ready');
+                atualizarUIPalco();
+            }
+        }
+
+        if (sessionStorage.getItem(SESSION_KEY_ADMIN) === 'true') {
+            document.getElementById('overlayLogin').classList.remove('active');
+            inicializarAposLogin();
+        }
+    </script>
+</body>
+</html>

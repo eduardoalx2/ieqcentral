@@ -114,7 +114,7 @@
 
                 <div style="font-size:0.8rem; color:var(--muted); background:#f8fafc; padding:10px 12px; border-radius:10px; border:1px solid var(--border); margin-bottom:12px;">
                     📍 <strong>Sorteio:</strong> 20/12/2026, presencialmente no culto da IEQ Central, logo após a Cantata de Natal.<br>
-                    ⏰ <strong>Encerramento das vendas:</strong> 20/12/2026 às 22h ou quando o sorteio começar (o que acontecer primeiro).
+                    ⏰ <strong>Encerramento das vendas:</strong> 20/12/2026 às 20h30 ou quando o sorteio começar (o que acontecer primeiro).
                 </div>
 
                 <div style="display:grid; grid-template-columns: 1fr; gap:8px;">
@@ -260,7 +260,7 @@
                 <div style="font-size:2.1rem; margin-bottom:4px;">📱</div>
                 <h3 style="font-size:1.15rem; font-weight:800; margin-bottom:6px;">Confira seu WhatsApp antes de concluir</h3>
                 <p style="font-size:0.85rem; color:var(--muted); margin-bottom:12px;">
-                    Este número será utilizado para você <strong>consultar sua participação</strong> e <strong>receber seus números da sorte</strong> após a confirmação:
+                    Este número será utilizado para você <strong>consultar sua participação</strong> e <strong>receber seus números</strong> após a confirmação:
                 </p>
                 <div style="background:#f0fdf4; border:2px solid #16a34a; border-radius:14px; padding:12px; margin-bottom:12px;">
                     <div style="font-size:0.75rem; text-transform:uppercase; font-weight:700; color:#166534;">WhatsApp Informado</div>
@@ -299,6 +299,7 @@
             VALOR_POR_NUMERO_REAIS,
             VALOR_POR_NUMERO_CENTAVOS,
             TOTAL_NUMEROS,
+            DATA_LIMITE_VENDAS_MS,
             formatarMoedaCentavos,
             formatarTelefone,
             limparTelefone,
@@ -308,7 +309,7 @@
             buscarPedidosPorWhatsapp,
             enviarComprovantePedido,
             declararPagamentoSemComprovante
-        } from './db-service.js?v=6';
+        } from './db-service.js?v=7';
         import { gerarPayloadPix, gerarUrlQrCode } from './pix.js';
 
         const STORAGE_KEY_PEDIDOS = 'central_kids_acao2026_meus_pedidos';
@@ -477,15 +478,24 @@
                 if (est.vendasEncerradas) {
                     alertaEnc.style.display = 'block';
                     alertaEnc.textContent = `🔒 Vendas encerradas: ${est.motivoEncerramento} Você ainda pode consultar seus números na aba Consultar.`;
+                    document.querySelectorAll('#formReserva input, #formReserva button').forEach(el => {
+                        el.disabled = true;
+                    });
                     btnSubmit.disabled = true;
                     btnIrForm.disabled = true;
                     btnIrForm.textContent = '🔒 Vendas Encerradas';
                 } else if (est.numerosDisponiveis <= 0) {
                     alertaEnc.style.display = 'block';
                     alertaEnc.textContent = `⏳ Todos os 200 números estão vendidos ou reservados no momento. Caso alguma reserva sem pagamento expire, os números voltarão a ficar disponíveis.`;
+                    document.querySelectorAll('#formReserva input, #formReserva button').forEach(el => {
+                        el.disabled = false;
+                    });
                     btnSubmit.disabled = true;
                 } else {
                     alertaEnc.style.display = 'none';
+                    document.querySelectorAll('#formReserva input, #formReserva button').forEach(el => {
+                        el.disabled = false;
+                    });
                     btnSubmit.disabled = false;
                     btnIrForm.disabled = false;
                     btnIrForm.textContent = '🎟️ Quero Participar Agora';
@@ -675,7 +685,7 @@
                 htmlNumerosAprovados = `
                     <div style="background:#f0fdf4; border:2px solid #16a34a; border-radius:14px; padding:14px; margin:12px 0; text-align:center;">
                         <div style="font-size:0.78rem; font-weight:800; color:#166534; text-transform:uppercase;">
-                            🎉 Seus Números da Sorte Confirmados (001 a 200)
+                            🎉 Seus Números Confirmados (001 a 200)
                         </div>
                         <div class="lucky-numbers-wrap" style="justify-content:center; margin-top:10px;">
                             ${pedido.numeros.map(n => `<span class="lucky-number-pill">${escapeHtml(n)}</span>`).join('')}
@@ -1032,7 +1042,7 @@
                                 <div>
                                     <div style="font-weight:800; font-size:0.9rem;">${escapeHtml(p.nome)} · ${p.quantidadeAprovada || p.quantidade} nº(s)</div>
                                     <div style="font-size:0.78rem; color:var(--muted);">${obterRotuloStatus(p.statusEfetivo)}</div>
-                                    ${p.statusEfetivo === 'aprovado' && p.numeros?.length ? `<div style="font-size:0.82rem; font-weight:800; color:var(--primary-dark); margin-top:2px;">🍀 Números: ${p.numeros.join(', ')}</div>` : ''}
+                                    ${p.statusEfetivo === 'aprovado' && p.numeros?.length ? `<div style="font-size:0.82rem; font-weight:800; color:var(--primary-dark); margin-top:2px;">🎟️ Números: ${p.numeros.join(', ')}</div>` : ''}
                                 </div>
                                 <button type="button" class="btn btn-primary btn-sm" onclick="abrirPedidoNaTela('${p.id}')">
                                     Abrir Detalhes →
@@ -1134,6 +1144,12 @@
                 await abrirPedidoNaTela(pedidoUrl);
             } else if (abaInicial === 'consultar' || params.get('aba') === 'consultar') {
                 navegarAba('consultar');
+            }
+            const restanteMs = DATA_LIMITE_VENDAS_MS - Date.now();
+            if (restanteMs > 0 && restanteMs < 86400000) {
+                setTimeout(() => {
+                    atualizarTelaInicial();
+                }, restanteMs + 1000);
             }
         }
 

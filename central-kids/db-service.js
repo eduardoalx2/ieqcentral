@@ -24,7 +24,7 @@ export const TOTAL_NUMEROS = 200;
 export const VALOR_POR_NUMERO_CENTAVOS = 500; // R$ 5,00
 export const VALOR_POR_NUMERO_REAIS = 5;
 export const PRAZO_RESERVA_PADRAO_MIN = 0; // 0 = Infinito (não expira sozinho)
-export const DATA_LIMITE_VENDAS_ISO = "2026-12-20T22:00:00-03:00";
+export const DATA_LIMITE_VENDAS_ISO = "2026-12-20T20:30:00-03:00";
 export const DATA_LIMITE_VENDAS_MS = new Date(DATA_LIMITE_VENDAS_ISO).getTime();
 
 export const CONFIG_PADRAO = {
@@ -87,15 +87,15 @@ export function calcularStatusEfetivo(pedido, agora = Date.now(), prazoConfigMin
 
 export function verificarVendasEncerradas(config, agora = Date.now()) {
     if (agora >= DATA_LIMITE_VENDAS_MS) {
-        return { encerrada: true, motivo: 'Prazo encerrado em 20/12/2026 às 22h.' };
+        return { encerrada: true, porHorario: true, motivo: 'Prazo encerrado em 20/12/2026 às 20h30.' };
     }
     if (config?.vendasEncerradasManual) {
-        return { encerrada: true, motivo: 'As vendas foram encerradas pela coordenação.' };
+        return { encerrada: true, porHorario: false, motivo: 'As vendas foram encerradas pela coordenação.' };
     }
     if (Array.isArray(config?.sorteios) && config.sorteios.length > 0) {
-        return { encerrada: true, motivo: 'O sorteio já foi iniciado/realizado.' };
+        return { encerrada: true, porHorario: false, motivo: 'O sorteio já foi iniciado/realizado.' };
     }
-    return { encerrada: false, motivo: '' };
+    return { encerrada: false, porHorario: false, motivo: '' };
 }
 
 export async function obterConfigGeral() {
@@ -223,6 +223,7 @@ export async function carregarResumoEPedidos() {
             valorConfirmadoCentavos,
             valorPendenteCentavos,
             vendasEncerradas: statusVendas.encerrada,
+            vendasEncerradasPorHorario: Boolean(statusVendas.porHorario),
             motivoEncerramento: statusVendas.motivo
         }
     };
@@ -777,7 +778,7 @@ export async function atualizarConfiguracoesAdmin(novosDados) {
     return atualizado;
 }
 
-export async function registrarSorteioOficialAdmin({ modo = 'sistema', numeroManual = '', observacao = '' }) {
+export async function registrarSorteioOficialAdmin({ modo = 'sistema', numeroManual = '', numeroPreSorteado = '', observacao = '' }) {
     const resumo = await carregarResumoEPedidos();
     const numerosElegiveis = Object.keys(resumo.mapaNumerosOcupados).sort();
 
@@ -792,15 +793,30 @@ export async function registrarSorteioOficialAdmin({ modo = 'sistema', numeroMan
             throw new Error(`O número ${formatado} NÃO possui pagamento confirmado! Somente números pagos podem ser registrados como ganhadores.`);
         }
         numeroGanhador = formatado;
+    } else if (numeroPreSorteado !== '' && numeroPreSorteado !== null && numeroPreSorteado !== undefined) {
+        const formatado = formatarNumeroSorte(numeroPreSorteado);
+        if (!resumo.mapaNumerosOcupados[formatado]) {
+            throw new Error(`O número ${formatado} NÃO possui pagamento confirmado! Atualize a lista de participantes antes de sortear.`);
+        }
+        numeroGanhador = formatado;
     } else {
+        const total = numerosElegiveis.length;
+        const limit = Math.floor(0x100000000 / total) * total;
         const rand = new Uint32Array(1);
-        crypto.getRandomValues(rand);
-        const idx = rand[0] % numerosElegiveis.length;
+        do {
+            crypto.getRandomValues(rand);
+        } while (rand[0] >= limit);
+        const idx = rand[0] % total;
         numeroGanhador = numerosElegiveis[idx];
     }
 
     const dadosTitular = resumo.mapaNumerosOcupados[numeroGanhador];
     const agora = Date.now();
+    const modoLabel = modo === 'manual'
+        ? 'Sorteio Presencial no Culto'
+        : modo === 'telao'
+            ? 'Sorteio Oficial no Telão'
+            : 'Sorteador Digital do Sistema';
     const registroSorteio = {
         idSorteio: 'SRT-' + String(agora).slice(-6),
         numero: numeroGanhador,
@@ -808,7 +824,7 @@ export async function registrarSorteioOficialAdmin({ modo = 'sistema', numeroMan
         nome: dadosTitular.nome,
         whatsapp: dadosTitular.whatsapp,
         vendedor: dadosTitular.vendedor || '',
-        modo: modo === 'manual' ? 'Sorteio Presencial no Culto' : 'Sorteador Digital do Sistema',
+        modo: modoLabel,
         observacao: String(observacao || '').trim(),
         totalNumerosConcorrendo: numerosElegiveis.length,
         realizadoEm: agora,

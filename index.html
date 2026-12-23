@@ -231,11 +231,8 @@
         .link-facebook .hub-link-icon { background: #1877F2; }
         .link-facebook .hub-link-icon svg { stroke: #fff; fill: none; stroke-width: 1.8; }
 
-        .link-whatsapp .hub-link-icon { background: #25D366; }
-        .link-whatsapp .hub-link-icon svg { fill: #fff; stroke: none; }
-
         .link-youtube .hub-link-icon { background: #FF0000; }
-        .link-youtube .hub-link-icon svg { fill: #fff; stroke: none; }
+        .link-youtube .hub-link-icon svg { width: 24px; height: 24px; fill: #fff; stroke: none; }
 
         .link-email .hub-link-icon { background: var(--ink); }
         .link-email .hub-link-icon svg { stroke: #fff; fill: none; stroke-width: 1.8; }
@@ -318,10 +315,10 @@
             flex-shrink: 0;
             display: inline-block;
         }
-        .hub-accordion:hover .hub-accordion-header .hub-link-arrow {
+        .hub-accordion:hover > .hub-accordion-header > .hub-link-arrow {
             color: var(--ink);
         }
-        .hub-accordion[open] .hub-accordion-header .hub-link-arrow {
+        .hub-accordion[open] > .hub-accordion-header > .hub-link-arrow {
             transform: rotate(90deg);
             color: var(--ink);
         }
@@ -345,6 +342,21 @@
             border-color: var(--line);
             box-shadow: 0 4px 16px rgba(0,0,0,0.06);
             transform: translateY(-1px);
+        }
+        .hub-subaccordion {
+            border-radius: 11px;
+            box-shadow: none;
+        }
+        .hub-subaccordion:hover {
+            border-color: var(--line);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+        }
+        .hub-subaccordion[open] {
+            border-color: var(--line);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.05);
+        }
+        .hub-subaccordion > .hub-accordion-header {
+            padding: 0.8rem 1rem;
         }
 
         /* ─── FEATURED CARD (dark) ─── */
@@ -862,26 +874,11 @@
             <span class="hub-link-arrow">→</span>
         </a>
 
-        <a href="https://wa.me/5543991128537" target="_blank" rel="noopener noreferrer"
-           class="hub-link link-whatsapp r d6">
-            <div class="hub-link-icon">
-                <svg viewBox="0 0 24 24">
-                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
-                    <path d="M12 2C6.477 2 2 6.477 2 12c0 1.761.465 3.413 1.276 4.852L2 22l5.228-1.258A9.955 9.955 0 0 0 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2z"/>
-                </svg>
-            </div>
-            <div class="hub-link-text">
-                <div class="hub-link-title">WhatsApp</div>
-                <div class="hub-link-sub">(43) 99112-8537</div>
-            </div>
-            <span class="hub-link-arrow">→</span>
-        </a>
-
         <a href="https://www.youtube.com/centralieq" target="_blank" rel="noopener noreferrer"
-           class="hub-link link-youtube r d7">
+           class="hub-link link-youtube r d6">
             <div class="hub-link-icon">
-                <svg viewBox="0 0 24 24">
-                    <path d="M9.5 8.2v7.6l6.5-3.8-6.5-3.8z" fill="#fff" stroke="none"/>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill-rule="evenodd" clip-rule="evenodd" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
                 </svg>
             </div>
             <div class="hub-link-text">
@@ -892,7 +889,7 @@
         </a>
 
         <a href="mailto:centralieq@gmail.com"
-           class="hub-link link-email r d8">
+           class="hub-link link-email r d7">
             <div class="hub-link-icon">
                 <svg viewBox="0 0 24 24">
                     <rect x="2" y="4" width="20" height="16" rx="2"/>
@@ -907,7 +904,7 @@
         </a>
 
         <a href="tel:+554333562718"
-           class="hub-link link-phone r d9">
+           class="hub-link link-phone r d8">
             <div class="hub-link-icon">
                 <svg viewBox="0 0 24 24">
                     <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12.1 19.79 19.79 0 0 1 1.61 3.5 2 2 0 0 1 3.6 1.32h3a2 2 0 0 1 2 1.72c.127.96.362 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9a16 16 0 0 0 6.08 6.08l.96-.86a2 2 0 0 1 2.11-.45c.907.338 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
@@ -921,7 +918,7 @@
         </a>
 
         <a href="https://centralserve.ieqlondrina.com.br" target="_blank" rel="noopener noreferrer"
-           class="hub-link link-centralserve r d10">
+           class="hub-link link-centralserve r d9">
             <div class="hub-link-icon">
                 <img src="imagesieqcentral/logo.png" alt="IEQ Central">
             </div>
@@ -1045,6 +1042,121 @@
                     </div>
                     <span class="hub-link-arrow">→</span>
                 </a>
+                <details id="campanha-accordion" class="hub-accordion hub-subaccordion">
+                    <summary class="hub-accordion-header" id="campanha-summary" onclick="handleCampanhaClick(event)">
+                        <div class="hub-link-icon" id="campanha-icon" style="background:linear-gradient(135deg, #1E3A5F 0%, #2E5C8A 55%, #C8A951 100%); box-shadow:0 4px 14px rgba(30,58,95,0.25);">
+                            <svg id="campanha-icon-svg" viewBox="0 0 24 24" stroke="#fff" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                            </svg>
+                        </div>
+                        <div class="hub-link-text">
+                            <div class="hub-link-title" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                                Campanha — A Estação da Nova Vida
+                                <span id="campanha-lock-badge" style="font-size:10px;font-weight:700;color:#1E3A5F;background:#EAF3FA;border:1px solid rgba(30,58,95,0.2);padding:1px 6px;border-radius:99px;text-transform:uppercase;">🔒 Senha</span>
+                            </div>
+                            <div class="hub-link-sub" id="campanha-sub">Roteiros de ministração · Toque para liberar</div>
+                        </div>
+                        <span class="hub-link-arrow">›</span>
+                    </summary>
+                    <div class="hub-accordion-body" id="campanha-body">
+                        <!-- RESUMO AUTOMÁTICO DAS SEMANAS MINISTRADAS -->
+                        <div class="campanha-recap-box" id="campanha-recap-box">
+                            <div class="campanha-recap-header">
+                                <div style="display:flex;align-items:center;gap:6px;">
+                                    <span style="font-size:13px;">📖</span>
+                                    <span style="font-size:11px;font-weight:800;color:#1E3A5F;letter-spacing:0.04em;text-transform:uppercase;">Resumo da Jornada</span>
+                                </div>
+                                <span id="campanha-recap-counter" style="font-size:10px;font-weight:700;color:#1E3A5F;background:#EAF3FA;padding:1px 6px;border-radius:99px;">Atualizando...</span>
+                            </div>
+                            <div class="campanha-chain-mini" id="campanha-chain-mini"></div>
+                            <div class="campanha-recap-list" id="campanha-recap-list"></div>
+                            <div id="campanha-proxima-mini" style="margin-top:6px;font-size:11px;color:#8a6d1f;background:#FFFDF5;border:1px dashed #C8A951;border-radius:6px;padding:6px 8px;"></div>
+                        </div>
+
+                        <!-- SERMÕES -->
+                        <a href="estacaodanovavida/sermao1.html" class="hub-link hub-sublink">
+                            <div class="hub-link-icon" style="background:#1E3A5F;color:#fff;font-weight:900;font-size:13px;letter-spacing:-0.5px;">
+                                01
+                            </div>
+                            <div class="hub-link-text">
+                                <div class="hub-link-title">Sermão 1 · O fim do inverno: A Semente</div>
+                                <div class="hub-link-sub">14/10/2026 · Quarta-feira às 20h</div>
+                            </div>
+                            <span class="hub-link-arrow">→</span>
+                        </a>
+                        <a href="estacaodanovavida/sermao2.html" class="hub-link hub-sublink">
+                            <div class="hub-link-icon" style="background:#C8A951;color:#1E3A5F;font-weight:900;font-size:13px;letter-spacing:-0.5px;">
+                                02
+                            </div>
+                            <div class="hub-link-text">
+                                <div class="hub-link-title">Sermão 2 · A chuva passou: O Lenço</div>
+                                <div class="hub-link-sub">21/10/2026 · Quarta-feira às 20h</div>
+                            </div>
+                            <span class="hub-link-arrow">→</span>
+                        </a>
+                        <a href="estacaodanovavida/sermao3.html" class="hub-link hub-sublink">
+                            <div class="hub-link-icon" style="background:#2E5C8A;color:#fff;font-weight:900;font-size:13px;letter-spacing:-0.5px;">
+                                03
+                            </div>
+                            <div class="hub-link-text">
+                                <div class="hub-link-title">Sermão 3 · As flores aparecem: A Flor</div>
+                                <div class="hub-link-sub">28/10/2026 · Quarta-feira às 20h</div>
+                            </div>
+                            <span class="hub-link-arrow">→</span>
+                        </a>
+                        <a href="estacaodanovavida/sermao4.html" class="hub-link hub-sublink">
+                            <div class="hub-link-icon" style="background:#6B4C9A;color:#fff;font-weight:900;font-size:13px;letter-spacing:-0.5px;">
+                                04
+                            </div>
+                            <div class="hub-link-text">
+                                <div class="hub-link-title">Sermão 4 · O tempo de cantar chegou: O Sino</div>
+                                <div class="hub-link-sub">04/11/2026 · Quarta-feira às 20h</div>
+                            </div>
+                            <span class="hub-link-arrow">→</span>
+                        </a>
+                        <a href="estacaodanovavida/sermao5.html" class="hub-link hub-sublink">
+                            <div class="hub-link-icon" style="background:#3E7C59;color:#fff;font-weight:900;font-size:13px;letter-spacing:-0.5px;">
+                                05
+                            </div>
+                            <div class="hub-link-text">
+                                <div class="hub-link-title">Sermão 5 · A voz que anuncia: A Pena</div>
+                                <div class="hub-link-sub">11/11/2026 · Quarta-feira às 20h</div>
+                            </div>
+                            <span class="hub-link-arrow">→</span>
+                        </a>
+                        <a href="estacaodanovavida/sermao6.html" class="hub-link hub-sublink">
+                            <div class="hub-link-icon" style="background:#1E3A5F;color:#fff;font-weight:900;font-size:13px;letter-spacing:-0.5px;">
+                                06
+                            </div>
+                            <div class="hub-link-text">
+                                <div class="hub-link-title">Sermão 6 · Cultive a nova vida: O Vaso</div>
+                                <div class="hub-link-sub">18/11/2026 · Quarta-feira às 20h</div>
+                            </div>
+                            <span class="hub-link-arrow">→</span>
+                        </a>
+                        <a href="estacaodanovavida/sermao7.html" class="hub-link hub-sublink">
+                            <div class="hub-link-icon" style="background:#C8A951;color:#1E3A5F;font-weight:900;font-size:13px;letter-spacing:-0.5px;">
+                                07
+                            </div>
+                            <div class="hub-link-text">
+                                <div class="hub-link-title">Sermão 7 · Frutos de uma nova vida: O Ramo e Fruto</div>
+                                <div class="hub-link-sub">25/11/2026 · Quarta-feira às 20h</div>
+                            </div>
+                            <span class="hub-link-arrow">→</span>
+                        </a>
+                        <a href="estacaodanovavida/" class="hub-link hub-sublink" style="border-top:1px dashed var(--line);margin-top:4px;">
+                            <div class="hub-link-icon" style="background:linear-gradient(135deg, #1E3A5F 0%, #C8A951 100%);color:#fff;font-size:13px;font-weight:900;">
+                                ★
+                            </div>
+                            <div class="hub-link-text">
+                                <div class="hub-link-title">Portal da Campanha · Linha do Tempo Completa</div>
+                                <div class="hub-link-sub">Visão geral, resumos e todos os roteiros</div>
+                            </div>
+                            <span class="hub-link-arrow">→</span>
+                        </a>
+                    </div>
+                </details>
                 <div class="hub-link hub-sublink" style="gap:0.75rem;">
                     <a href="https://almoco-familia-ieq.halecucumber.chatgpt.site/" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;gap:1rem;flex:1;min-width:0;text-decoration:none;color:inherit;">
                         <div class="hub-link-icon" style="background:#17181d;border:1px solid rgba(242,180,65,0.35);">
@@ -1136,130 +1248,6 @@
             <span class="hub-link-arrow">→</span>
         </a>
 
-    </div>
-
-
-    <!-- CAMPANHA (ACESSO COM SENHA) -->
-    <div class="r">
-        <span class="hub-section-label">Campanha</span>
-    </div>
-
-    <div class="hub-links">
-        <details id="campanha-accordion" class="hub-accordion r">
-            <summary class="hub-accordion-header" id="campanha-summary" onclick="handleCampanhaClick(event)">
-                <div class="hub-link-icon" id="campanha-icon" style="background:linear-gradient(135deg, #1E3A5F 0%, #2E5C8A 55%, #C8A951 100%); box-shadow:0 4px 14px rgba(30,58,95,0.25);">
-                    <svg id="campanha-icon-svg" viewBox="0 0 24 24" stroke="#fff" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22">
-                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-                    </svg>
-                </div>
-                <div class="hub-link-text">
-                    <div class="hub-link-title" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                        Campanha — A Estação da Nova Vida
-                        <span id="campanha-lock-badge" style="font-size:10px;font-weight:700;color:#1E3A5F;background:#EAF3FA;border:1px solid rgba(30,58,95,0.2);padding:1px 6px;border-radius:99px;text-transform:uppercase;">🔒 Senha</span>
-                    </div>
-                    <div class="hub-link-sub" id="campanha-sub">Roteiros de ministração · Toque para liberar</div>
-                </div>
-                <span class="hub-link-arrow">›</span>
-            </summary>
-                        <div class="hub-accordion-body" id="campanha-body">
-                <!-- RESUMO AUTOMÁTICO DAS SEMANAS MINISTRADAS -->
-                <div class="campanha-recap-box" id="campanha-recap-box">
-                    <div class="campanha-recap-header">
-                        <div style="display:flex;align-items:center;gap:6px;">
-                            <span style="font-size:13px;">📖</span>
-                            <span style="font-size:11px;font-weight:800;color:#1E3A5F;letter-spacing:0.04em;text-transform:uppercase;">Resumo da Jornada</span>
-                        </div>
-                        <span id="campanha-recap-counter" style="font-size:10px;font-weight:700;color:#1E3A5F;background:#EAF3FA;padding:1px 6px;border-radius:99px;">Atualizando...</span>
-                    </div>
-                    <div class="campanha-chain-mini" id="campanha-chain-mini"></div>
-                    <div class="campanha-recap-list" id="campanha-recap-list"></div>
-                    <div id="campanha-proxima-mini" style="margin-top:6px;font-size:11px;color:#8a6d1f;background:#FFFDF5;border:1px dashed #C8A951;border-radius:6px;padding:6px 8px;"></div>
-                </div>
-
-                <!-- SERMÕES -->
-                <a href="estacaodanovavida/sermao1.html" class="hub-link hub-sublink">
-                    <div class="hub-link-icon" style="background:#1E3A5F;color:#fff;font-weight:900;font-size:13px;letter-spacing:-0.5px;">
-                        01
-                    </div>
-                    <div class="hub-link-text">
-                        <div class="hub-link-title">Sermão 1 · O fim do inverno: A Semente</div>
-                        <div class="hub-link-sub">14/10/2026 · Quarta-feira às 20h</div>
-                    </div>
-                    <span class="hub-link-arrow">→</span>
-                </a>
-                <a href="estacaodanovavida/sermao2.html" class="hub-link hub-sublink">
-                    <div class="hub-link-icon" style="background:#C8A951;color:#1E3A5F;font-weight:900;font-size:13px;letter-spacing:-0.5px;">
-                        02
-                    </div>
-                    <div class="hub-link-text">
-                        <div class="hub-link-title">Sermão 2 · A chuva passou: O Lenço</div>
-                        <div class="hub-link-sub">21/10/2026 · Quarta-feira às 20h</div>
-                    </div>
-                    <span class="hub-link-arrow">→</span>
-                </a>
-                <a href="estacaodanovavida/sermao3.html" class="hub-link hub-sublink">
-                    <div class="hub-link-icon" style="background:#2E5C8A;color:#fff;font-weight:900;font-size:13px;letter-spacing:-0.5px;">
-                        03
-                    </div>
-                    <div class="hub-link-text">
-                        <div class="hub-link-title">Sermão 3 · As flores aparecem: A Flor</div>
-                        <div class="hub-link-sub">28/10/2026 · Quarta-feira às 20h</div>
-                    </div>
-                    <span class="hub-link-arrow">→</span>
-                </a>
-                <a href="estacaodanovavida/sermao4.html" class="hub-link hub-sublink">
-                    <div class="hub-link-icon" style="background:#6B4C9A;color:#fff;font-weight:900;font-size:13px;letter-spacing:-0.5px;">
-                        04
-                    </div>
-                    <div class="hub-link-text">
-                        <div class="hub-link-title">Sermão 4 · O tempo de cantar chegou: O Sino</div>
-                        <div class="hub-link-sub">04/11/2026 · Quarta-feira às 20h</div>
-                    </div>
-                    <span class="hub-link-arrow">→</span>
-                </a>
-                <a href="estacaodanovavida/sermao5.html" class="hub-link hub-sublink">
-                    <div class="hub-link-icon" style="background:#3E7C59;color:#fff;font-weight:900;font-size:13px;letter-spacing:-0.5px;">
-                        05
-                    </div>
-                    <div class="hub-link-text">
-                        <div class="hub-link-title">Sermão 5 · A voz que anuncia: A Pena</div>
-                        <div class="hub-link-sub">11/11/2026 · Quarta-feira às 20h</div>
-                    </div>
-                    <span class="hub-link-arrow">→</span>
-                </a>
-                <a href="estacaodanovavida/sermao6.html" class="hub-link hub-sublink">
-                    <div class="hub-link-icon" style="background:#1E3A5F;color:#fff;font-weight:900;font-size:13px;letter-spacing:-0.5px;">
-                        06
-                    </div>
-                    <div class="hub-link-text">
-                        <div class="hub-link-title">Sermão 6 · Cultive a nova vida: O Vaso</div>
-                        <div class="hub-link-sub">18/11/2026 · Quarta-feira às 20h</div>
-                    </div>
-                    <span class="hub-link-arrow">→</span>
-                </a>
-                <a href="estacaodanovavida/sermao7.html" class="hub-link hub-sublink">
-                    <div class="hub-link-icon" style="background:#C8A951;color:#1E3A5F;font-weight:900;font-size:13px;letter-spacing:-0.5px;">
-                        07
-                    </div>
-                    <div class="hub-link-text">
-                        <div class="hub-link-title">Sermão 7 · Frutos de uma nova vida: O Ramo e Fruto</div>
-                        <div class="hub-link-sub">25/11/2026 · Quarta-feira às 20h</div>
-                    </div>
-                    <span class="hub-link-arrow">→</span>
-                </a>
-                <a href="estacaodanovavida/" class="hub-link hub-sublink" style="border-top:1px dashed var(--line);margin-top:4px;">
-                    <div class="hub-link-icon" style="background:linear-gradient(135deg, #1E3A5F 0%, #C8A951 100%);color:#fff;font-size:13px;font-weight:900;">
-                        ★
-                    </div>
-                    <div class="hub-link-text">
-                        <div class="hub-link-title">Portal da Campanha · Linha do Tempo Completa</div>
-                        <div class="hub-link-sub">Visão geral, resumos e todos os roteiros</div>
-                    </div>
-                    <span class="hub-link-arrow">→</span>
-                </a>
-            </div>
-        </details>
     </div>
 
 </main>
@@ -1472,7 +1460,6 @@ function updateCampanhaUI() {
     if (!acc) return;
 
     if (isCampanhaUnlocked()) {
-        acc.open = true;
         renderCampanhaHomeRecap();
         if (badge) {
             badge.textContent = 'Liberado';

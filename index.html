@@ -542,6 +542,104 @@
         .maps-pill:active { background: var(--line); }
         .maps-pill svg { width: 11px; height: 11px; fill: #34A853; flex-shrink: 0; }
 
+        /* ─── AVISO / INFORMATIVO ─── */
+        .notice-card {
+            position: relative;
+            background: var(--night);
+            border: 1px solid rgba(242,180,65,0.35);
+            border-radius: 16px;
+            padding: 1.15rem 1.2rem;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+            overflow: hidden;
+            box-shadow: 0 12px 32px rgba(12,13,16,0.14);
+        }
+        .notice-card::before {
+            content: '';
+            position: absolute;
+            top: -50%; right: -18%;
+            width: 220px; height: 220px;
+            background: radial-gradient(circle, rgba(242,180,65,0.22), transparent 70%);
+            pointer-events: none;
+        }
+        .notice-badge {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 9.5px;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--gold);
+        }
+        .notice-badge-dot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: var(--gold);
+            flex-shrink: 0;
+        }
+        .notice-card-title {
+            position: relative;
+            font-family: 'Fraunces', serif;
+            font-weight: 400;
+            font-size: 1.25rem;
+            line-height: 1.2;
+            letter-spacing: -0.02em;
+            color: #fff;
+        }
+        .notice-card-body {
+            position: relative;
+            font-size: 13px;
+            line-height: 1.55;
+            color: rgba(255,255,255,0.78);
+        }
+        .notice-card-body strong {
+            color: #fff;
+            font-weight: 600;
+        }
+        .notice-highlight {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: rgba(242,180,65,0.1);
+            border: 1px solid rgba(242,180,65,0.32);
+            border-radius: 11px;
+            padding: 0.7rem 0.85rem;
+            margin-top: 0.15rem;
+        }
+        .notice-highlight-icon {
+            width: 34px; height: 34px;
+            border-radius: 9px;
+            background: rgba(242,180,65,0.18);
+            color: var(--gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .notice-highlight-icon svg { width: 18px; height: 18px; }
+        .notice-highlight-text { flex: 1; min-width: 0; }
+        .notice-highlight-label {
+            display: block;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 9px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: rgba(242,180,65,0.92);
+            line-height: 1.3;
+        }
+        .notice-highlight-title {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #fff;
+            line-height: 1.3;
+            margin-top: 2px;
+        }
+
         /* ─── REVEAL ─── */
         .r {
             opacity: 0;
@@ -811,15 +909,39 @@
         </a>
     </div>
 
+    <!-- AVISO DE CULTOS · FIM DE ANO -->
+    <section class="notice-card r d5" aria-label="Aviso sobre cultos de fim de ano">
+        <span class="notice-badge">
+            <span class="notice-badge-dot" aria-hidden="true"></span>
+            Aviso · Programação de Fim de Ano
+        </span>
+        <h2 class="notice-card-title">Quarta-feira (30/12) sem culto</h2>
+        <p class="notice-card-body">
+            Na próxima <strong>quarta-feira, 30 de dezembro</strong>, não teremos culto. Os cultos de quarta-feira retornam normalmente no dia <strong>6 de janeiro</strong>.
+        </p>
+        <div class="notice-highlight">
+            <div class="notice-highlight-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2l2.2 5.8L20 10l-5.8 2.2L12 18l-2.2-5.8L4 10l5.8-2.2L12 2z"/>
+                    <path d="M19 16l.9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16z"/>
+                </svg>
+            </div>
+            <div class="notice-highlight-text">
+                <span class="notice-highlight-label">Em substituição ao culto de quarta</span>
+                <div class="notice-highlight-title">Culto da Virada · Quinta, 31/12 às 22h</div>
+            </div>
+        </div>
+    </section>
+
     <!-- EVENTOS & PROJETOS -->
-    <div class="r d5">
+    <div class="r d6">
         <span class="hub-section-label">Eventos &amp; Projetos</span>
     </div>
 
     <div class="hub-links">
 
         <a href="agenda_publicaieq.html" 
-           class="hub-link r d6">
+           class="hub-link r d7">
             <div class="hub-link-icon" style="background:var(--blue);">
                 <svg viewBox="0 0 24 24" stroke="#fff" fill="none" stroke-width="1.8">
                     <rect x="3" y="4" width="18" height="18" rx="2"/>
